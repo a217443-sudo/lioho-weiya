@@ -12,27 +12,28 @@
 <meta name="description" content="下班前的任務全部完成，才能吃尾牙！拖曳走路、攻擊全自動，找齊三樣東西再撤離。手機免費玩、不用下載。">
 <!-- 分享連結的預覽縮圖（橫板 1200×630；直板 og-portrait.jpg 是給限動、直式貼文用） -->
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://pokemonida99.github.io/bian-halloween/">
+<meta property="og:url" content="https://a217443-sudo.github.io/liuhe-weiya/">
 <meta property="og:title" content="六和尾牙大作戰｜六和機械">
 <meta property="og:description" content="下班前的任務全部完成，才能吃尾牙！拖曳走路、攻擊全自動，手機免費玩。">
-<meta property="og:image" content="https://pokemonida99.github.io/bian-halloween/og-landscape.jpg?v=1">
+<meta property="og:image" content="https://a217443-sudo.github.io/liuhe-weiya/og-landscape.jpg?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="六和尾牙大作戰：小六、總務阿兔和打怪超人從工廠一路闖到海豐餐廳">
 <meta property="og:locale" content="zh_TW">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="六和尾牙大作戰｜六和機械">
-<meta name="twitter:image" content="https://pokemonida99.github.io/bian-halloween/og-landscape.jpg?v=1">
+<meta name="twitter:image" content="https://a217443-sudo.github.io/liuhe-weiya/og-landscape.jpg?v=3">
 <link rel="icon" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="icon-180.png?v=5">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=135">
+<link rel="stylesheet" href="style.css?v=204">
 </head>
-<body>
+<body data-scr="loading">
 <canvas id="cv"></canvas>
+<div id="keyart"></div>
 <div id="ui">
 
   <!-- 遊戲中 -->
@@ -130,18 +131,21 @@
     <div id="endTitle">尾牙開席！</div>
     <div id="endBox"><div class="who" id="endWho"></div><p id="endText"></p><span class="more">點一下繼續</span></div>
     <div id="endPanel"><div class="in">
-      <h2>六和尾牙大作戰・通關！</h2>
-      <table id="endStats"></table>
-      <div class="credit">六和機械尾牙活動專用遊戲<br>人物與場景以 AI 影像與 3D 生成工具製作<br>參考山頂國小小編製作的《小編萬聖夜》<br>謝謝大家一整年的辛苦，尾牙快樂！</div>
-      <div class="row"><button class="btn ghost" id="endTitleBtn">回標題</button><button class="btn" id="endAgain">再玩一次</button></div>
+      <figure><img id="endPhoto" alt="六和尾牙大合照"></figure>
+      <div class="side">
+        <h2>通關！尾牙快樂</h2>
+        <table id="endStats"></table>
+        <div class="credit">六和機械尾牙活動專用遊戲・謝謝大家一整年的辛苦<br>人物與場景以 AI 影像工具製作<br>參考山頂國小小編製作的《小編萬聖夜》</div>
+        <div class="row"><button class="ebtn sub" id="endTitleBtn">回標題</button><button class="ebtn" id="endAgain">再玩一次</button></div>
+      </div>
     </div></div>
   </div>
 
 
 <a id="credit" href="https://pokemonida99.github.io/bian-halloween/" target="_blank" rel="noopener">參考山頂國小小編製作</a>
 
-<script src="js/data.js?v=155"></script>
-<script src="js/core.js?v=43"></script>
+<script src="js/data.js?v=157"></script>
+<script src="js/core.js?v=50"></script>
 <script src="js/audio.js?v=61"></script>
 <script>
   if (!(window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('importmap'))) {
@@ -151,6 +155,6 @@
 <script type="importmap">
 {"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/examples/jsm/"}}
 </script>
-<script type="module" src="js/main.js?v=208"></script>
+<script type="module" src="js/main.js?v=322"></script>
 </body>
 </html>

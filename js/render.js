@@ -1,5 +1,5 @@
 // 2D 畫面：夜空、校舍剖面（教室、樓板、梯子）、怪物群、武器特效、傷害數字、指路箭頭；小編由 hero.js 的 3D 貼上來
-import * as HERO from './hero.js?v=119';
+import * as HERO from './hero.js?v=203';
 
 const CORE = window.CORE, D = window.DATA;
 const { W, H, T } = D.ROOM;
@@ -10,17 +10,17 @@ const nums = [], parts = [];
 let shake = 0, flashA = 0, redA = 0;
 
 export function loadImages(tick) {
-  const names = ['sky', 'items', 'items2', 'skills', 'skills2', 'skillsf', 'skills2f', 'm-pumpkin', 'm-ghost', 'm-bat', 'm-mummy', 'm-boss', 'm-ghostboss',
+  const names = ['items', 'items2', 'skills', 'skills2', 'skillsf', 'skills2f', 'm-pumpkin', 'm-ghost', 'm-bat', 'm-mummy', 'm-boss', 
     'f-m-pumpkin', 'f-m-ghost', 'f-m-bat', 'f-m-mummy', 'f-m-ngdisc', 'f-m-ngwheel', 'm-b1', 'f-m-b1', 'm-b2', 'f-m-b2', 'm-b3', 'm-b4', 'm-screw', 'f-m-screw',
-    'flat/floor', 'flat/floor-qc', 'flat/floor-kitchen', 'flat/floor-hall', 'flat/floor-banquet', 'flat/floor-aisle', 'flat/o-bbtable', 'flat/o-bbuffet', 'flat/o-bice', 'flat/o-barch', 'flat/o-blamp', 'flat/o-btower', 'flat/o-bpillar', 'flat/o-bprize', 'flat/floor-vip', 'flat/o-sstage', 'flat/o-swheel', 'flat/o-sspeaker', 'flat/o-svtable', 'flat/o-sscreen', 'flat/o-ssofa', 'flat/o-splant', 'flat/o-sstairs', 'flat/o-sled', 'flat/o-kstove', 'flat/o-ksteel', 'flat/o-kfreezer', 'flat/o-ksoup', 'flat/o-kdish', 'flat/o-kpallet', 'flat/o-kcart', 'flat/o-ksink', 'flat/o-cmm', 'flat/o-vision', 'flat/o-gauge', 'flat/o-insp', 'flat/o-cabinet', 'flat/o-ngbin', 'flat/o-glass', 'flat/o-sample', 'flat/o-cnc', 'flat/o-rack', 'flat/o-crate', 'flat/o-fork', 'flat/o-bench', 'flat/o-belt', 'flat/o-lathe', 'flat/o-press', 'flat/o-furnace', 'flat/o-ladle', 'flat/o-assy', 'flat/o-robot',
-    ...['class', 'lab', 'library', 'nurse', 'music', 'gym', 'office', 'hall', 'roof'].map((n) => 'room-' + n),
-    ...['class', 'lab', 'library', 'nurse', 'music', 'gym', 'hall'].map((n) => 'room-f-' + n)];
+    'flat/floor', 'flat/floor-qc', 'flat/floor-kitchen', 'flat/floor-hall', 'flat/floor-banquet', 'flat/o-bbtable', 'flat/o-bbuffet', 'flat/o-bice', 'flat/o-barch', 'flat/o-blamp', 'flat/o-btower', 'flat/o-bpillar', 'flat/o-bprize', 'flat/floor-vip', 'flat/o-sstage', 'flat/o-swheel', 'flat/o-sspeaker', 'flat/o-svtable', 'flat/o-sscreen', 'flat/o-ssofa', 'flat/o-splant', 'flat/o-sstairs', 'flat/o-sled', 'flat/o-kstove', 'flat/o-ksteel', 'flat/o-kfreezer', 'flat/o-ksoup', 'flat/o-kdish', 'flat/o-kpallet', 'flat/o-kcart', 'flat/o-ksink', 'flat/o-cmm', 'flat/o-vision', 'flat/o-gauge', 'flat/o-insp', 'flat/o-cabinet', 'flat/o-ngbin', 'flat/o-glass', 'flat/o-sample', 'flat/o-cnc', 'flat/o-rack', 'flat/o-crate', 'flat/o-fork', 'flat/o-bench', 'flat/o-belt', 'flat/o-lathe', 'flat/o-press', 'flat/o-furnace', 'flat/o-ladle', 'flat/o-assy', 'flat/o-robot',
+    'm-b1-a', 'f-m-b1-a', 'm-b2-a', 'f-m-b2-a', 'm-b3-a', 'm-b4-a', 'm-boss-a', 'flat/wall-factory', 'flat/wall-kitchen', 'flat/wall-stage', 'flat/wall-banquet', 'flat/o-bflower'];
+  STEPS = names.length;
   return Promise.all(names.map((n) => new Promise((res) => {
     const im = new Image(); im.onload = () => { IMG[n] = im; tick(); res(); }; im.onerror = () => { tick(); res(); };
-    im.src = `art/${n}.webp?v=71`;
+    im.src = `art/${n}.webp?v=101`;
   }))).then(() => {
     // 怪物的白色、藍色、橘色剪影（被打閃白、被冰變藍、被燙變橘）
-    for (const k of ['m-pumpkin', 'm-ghost', 'm-bat', 'm-mummy', 'm-boss', 'm-ghostboss', 'f-m-pumpkin', 'f-m-ghost', 'f-m-bat', 'f-m-mummy', 'f-m-ngdisc', 'f-m-ngwheel', 'm-b1', 'f-m-b1', 'm-b2', 'f-m-b2', 'm-b3', 'm-b4', 'm-screw', 'f-m-screw']) {
+    for (const k of ['m-pumpkin', 'm-ghost', 'm-bat', 'm-mummy', 'm-boss', 'm-ghostboss', 'f-m-pumpkin', 'f-m-ghost', 'f-m-bat', 'f-m-mummy', 'f-m-ngdisc', 'f-m-ngwheel', 'm-b1', 'f-m-b1', 'm-b2', 'f-m-b2', 'm-b3', 'm-b4', 'm-screw', 'f-m-screw', 'm-b1-a', 'f-m-b1-a', 'm-b2-a', 'f-m-b2-a', 'm-b3-a', 'm-b4-a', 'm-boss-a']) {
       const im = IMG[k]; if (!im) continue;
       for (const [suf, col] of [['w', '#fff'], ['b', '#7fd0ff'], ['o', '#ffb347']]) {
         const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
@@ -30,7 +30,8 @@ export function loadImages(tick) {
     }
   });
 }
-export const LOAD_STEPS = 57;
+let STEPS = 90;
+export const LOAD_STEPS = 90;
 export const img = (n) => IMG[n];
 
 export function init(canvas) { cv = canvas; ctx = cv.getContext('2d'); resize(); }
@@ -108,7 +109,7 @@ export function draw(S, o) {
   const pcS = toScreen(S, S.p.x, CORE.pc(S));
   if (!isFinite(pcS.x) || !isFinite(pcS.y)) return;
   const rg = ctx.createRadialGradient(pcS.x, pcS.y, 120 * scale, pcS.x, pcS.y, Math.max(cssW, cssH) * 0.75);
-  rg.addColorStop(0, 'rgba(6,8,22,0)'); rg.addColorStop(1, 'rgba(6,8,22,0.55)');
+  rg.addColorStop(0, 'rgba(6,8,22,0)'); rg.addColorStop(1, S.flat ? 'rgba(6,8,22,0.34)' : 'rgba(6,8,22,0.55)');
   ctx.fillStyle = rg; ctx.fillRect(0, 0, cssW, cssH);
   ctx.setTransform(k, 0, 0, k, dpr * (cssW / 2 - S.cam.x * scale + sx), dpr * (cssH / 2 - S.cam.y * scale + sy));
   drawBossZones(S, t); drawHRAura(S, t); drawBeams(S); drawExtras(S, t); drawGlow(S, t); drawJob(S, t); drawBossHz(S, t); drawHelper(S, t, o); drawNurse(S, t, o); drawWk(S, t, o); drawHrp(S, t, o);
@@ -120,6 +121,7 @@ export function draw(S, o) {
   drawNums(dt);
   if (!o.story) drawHpBar(S);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (S.flat) drawAir(S, t);
   if (!o.story) drawPointer(S, t);
   flashA *= Math.pow(0.004, dt); redA *= Math.pow(0.01, dt);
   if (flashA > 0.01) { ctx.fillStyle = `rgba(255,255,240,${flashA})`; ctx.fillRect(0, 0, cssW, cssH); }
@@ -134,37 +136,129 @@ export function draw(S, o) {
   if (S.boss && !S.boss.dead) drawBossBar(S, o);
 }
 
+// 空氣裡的粉塵（工廠、廚房）或金色彩帶（舞台、宴會廳）
+function drawAir(S, t) {
+  const TH = themeOf(S), party = TH === THEME.stage || TH === THEME.banquet, n = party ? 34 : 22;
+  for (let i = 0; i < n; i++) {
+    const s1 = (i * 0.6180339) % 1, s2 = (i * 0.7548776) % 1, sp = party ? 26 + s1 * 30 : -(6 + s1 * 12);
+    const x = ((s1 * cssW * 1.2 + Math.sin(t * 0.6 + i) * 30 - S.cam.x * scale * 0.6) % (cssW + 40) + cssW + 40) % (cssW + 40) - 20, y = ((s2 * cssH + t * sp - S.cam.y * scale * 0.6) % (cssH + 40) + cssH + 40) % (cssH + 40) - 20;
+    if (party) { ctx.save(); ctx.translate(x, y); ctx.rotate(t * (1 + s2) + i); ctx.scale(1, 0.35 + 0.65 * Math.abs(Math.sin(t * (2 + s1 * 2) + i))); ctx.globalAlpha = 0.7; ctx.fillStyle = TH.bits[i % TH.bits.length]; ctx.fillRect(-4, -2.5, 8, 5); ctx.restore(); }
+    else { ctx.fillStyle = `rgba(${TH.air},${0.16 + 0.2 * Math.abs(Math.sin(t * 0.8 + i * 2))})`; ctx.beginPath(); ctx.arc(x, y, 1.2 + s2 * 1.8, 0, 6.29); ctx.fill(); }
+  }
+  ctx.globalAlpha = 1;
+}
 // ---------- 平面（俯視）地圖 ----------
-// 地板：水泥貼圖＋各區塊淡淡的顏色與名字；外面是黑的，邊緣是牆
+// 每一關的場景主題：牆面、地板貼圖大小、燈光顏色
+const WALL_H = 300;
+const THEME = {
+  factory: { wall: 'wall-factory', tile: 900, light: '255,158,66', glow: 0.5, mul: '#7898ae', side: '#26323d', cap: '#4b5d6b', trim: '#e0a92c', line: 'rgba(255,196,48,.85)', ink: 'rgba(255,220,120,.42)', bits: ['#c9d6dc', '#8fa3ad', '#e6eef0'], air: '255,214,140' },
+  kitchen: { wall: 'wall-kitchen', tile: 620, light: '255,186,100', glow: 0.44, mul: '#bdb6b8', side: '#3a2c28', cap: '#6d5a50', trim: '#c9d2d4', line: 'rgba(24,60,66,.45)', ink: 'rgba(20,52,58,.55)', bits: ['#7fae4e', '#e8dcc0', '#d8542e'], air: '255,240,220' },
+  stage: { wall: 'wall-stage', tile: 640, light: '255,176,100', glow: 0.5, mul: '#a58db0', side: '#2b1734', cap: '#5b3568', trim: '#d9a545', line: 'rgba(230,178,84,.6)', ink: 'rgba(255,220,150,.4)', bits: ['#ffd24a', '#ff6a5a', '#c58aff', '#fff3c4'], air: '255,214,110' },
+  banquet: { wall: 'wall-banquet', tile: 700, light: '255,186,96', glow: 0.52, mul: '#7d86a8', side: '#4a1210', cap: '#8c2a1e', trim: '#e0ae4a', line: 'rgba(232,182,90,.6)', ink: 'rgba(255,222,150,.42)', bits: ['#ffd24a', '#ffe9a8', '#ff6a5a', '#f5b63c'], air: '255,214,110' },
+};
+const themeOf = (S) => THEME[{ 'floor-kitchen': 'kitchen', 'floor-hall': 'stage', 'floor-banquet': 'banquet' }[S.L.flat.floor] || 'factory'];
+// 障礙物的圖照自己的比例畫，寬度貼合碰撞框，太高的縮一點；底部對齊腳下
+function obBox(ob) { const im = IMG['flat/o-' + ob.k]; if (!im) return [ob.x - ob.w / 2, ob.y - ob.h, ob.w, ob.h]; let w = ob.w * 1.08, h = w * im.height / im.width; const mh = ob.h * 1.22; if (h > mh) { w *= mh / h; h = mh; } return [ob.x - w / 2, ob.y + 8 - h, w, h]; }
+// 整片地板只畫一次存起來（貼圖＋走道線＋燈光＋接地陰影），之後每格直接貼，手機也不吃力
+let floorCv = null, floorKey = '';
+const FS = 1.15;
+function buildFloor(S) {
+  const F = S.L.flat, TH = themeOf(S), Wd = S.Wt, Hd = S.Ht; if (!floorCv) floorCv = document.createElement('canvas');
+  floorCv.width = Math.round(Wd * FS); floorCv.height = Math.round(Hd * FS);
+  const g = floorCv.getContext('2d'); g.setTransform(FS, 0, 0, FS, 0, 0);
+  const tile = (key, x, y, w, h, size) => { const im = IMG['flat/' + key]; if (!im) { g.fillStyle = '#5a6a70'; g.fillRect(x, y, w, h); return; } g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); for (let yy = y; yy < y + h; yy += size) for (let xx = x; xx < x + w; xx += size) g.drawImage(im, xx, yy, size + 1, size + 1); g.restore(); };
+  tile(F.floor || 'floor', 0, 0, Wd, Hd, TH.tile);
+  for (const [key, fx, fy, fw, fh] of F.floors || []) {
+    if (key === 'floor-aisle') {   // 紅毯：深紅底、金邊
+      const lg = g.createLinearGradient(fx, 0, fx + fw, 0); lg.addColorStop(0, '#7d1016'); lg.addColorStop(0.5, '#b01c20'); lg.addColorStop(1, '#7d1016'); g.fillStyle = lg; g.fillRect(fx, fy, fw, fh);
+      g.fillStyle = 'rgba(255,190,120,.05)'; for (let y = fy; y < fy + fh; y += 12) g.fillRect(fx, y, fw, 5);
+      g.strokeStyle = '#e2b04e'; g.lineWidth = 7; g.strokeRect(fx + 14, fy + 4, fw - 28, fh - 8); g.lineWidth = 2; g.strokeRect(fx + 28, fy + 18, fw - 56, fh - 36); continue;
+    }
+    tile(key, fx, fy, fw, fh, 560); g.strokeStyle = TH.trim; g.lineWidth = 12; g.strokeRect(fx, fy, fw, fh); g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 3; g.strokeRect(fx + 8, fy + 8, fw - 16, fh - 16);
+  }
+  if (TH === THEME.banquet) { g.fillStyle = 'rgba(16,30,62,.45)'; g.fillRect(0, 0, Wd, Hd); const a = (F.floors || [])[0]; if (a) { g.globalAlpha = 0.5; g.fillStyle = '#c0242a'; g.fillRect(a[1] + 30, a[2] + 20, a[3] - 60, a[4] - 40); g.globalAlpha = 1; } }
+  // 分區：地上的漆線走道＋噴漆字（磨損感），不再用彩色虛線框
+  let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+  const fac = TH === THEME.factory;
+  for (const [name, x, y, w, h] of F.zones || []) {
+    g.strokeStyle = TH.line; g.lineWidth = fac ? 11 : 6; rr(x + 12, y + 12, w - 24, h - 24, fac ? 26 : 44); g.stroke();
+    if (!fac) { g.lineWidth = 2; rr(x + 24, y + 24, w - 48, h - 48, 36); g.stroke(); }
+    g.font = '700 38px "LXGW WenKai TC", sans-serif'; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillStyle = TH.ink; g.fillText(name, x + 44, y + 36);
+  }
+  if (fac) {
+    g.strokeStyle = 'rgba(20,60,66,.16)'; g.lineWidth = 2; for (let i = 0; i < 260; i++) { const x = rnd() * Wd, y = rnd() * Hd, a = rnd() * 6.3, l = 10 + rnd() * 50; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+    for (let i = 0; i < 9; i++) {   // 堆高機胎痕
+      const x = rnd() * Wd, y = 200 + rnd() * (Hd - 300), r = 170 + rnd() * 260, a = rnd() * 6.3, e = 0.7 + rnd() * 0.9; g.setLineDash([9, 6]); g.strokeStyle = 'rgba(10,26,32,.20)'; g.lineWidth = 17; for (const d of [0, 62]) { g.beginPath(); g.ellipse(x, y, r + d, (r + d) * 0.7, 0, a, a + e); g.stroke(); } g.setLineDash([]);
+    }
+    for (const ob of S.obs) if (/cnc|press|robot|lathe|furnace|ladle|assy|cmm|vision/.test(ob.k)) {   // 機台底下的黃黑警示框
+      const w = ob.w * 1.22, h = ob.h * 0.62, x = ob.x - w / 2, y = ob.y - h * 0.82; g.save(); rr(x, y, w, h, 14); g.fillStyle = 'rgba(10,34,42,.30)'; g.fill(); g.lineWidth = 13; g.strokeStyle = 'rgba(24,26,30,.75)'; g.stroke(); g.setLineDash([22, 20]); g.strokeStyle = 'rgba(248,190,40,.85)'; g.stroke(); g.setLineDash([]); g.restore();
+    }
+  }
+  for (let i = 0; i < 26; i++) { const x = rnd() * Wd, y = rnd() * Hd, r = 14 + rnd() * 46, s = g.createRadialGradient(x, y, 0, x, y, r); s.addColorStop(0, 'rgba(10,14,20,.20)'); s.addColorStop(0.7, 'rgba(10,14,20,.12)'); s.addColorStop(1, 'rgba(10,14,20,0)'); g.fillStyle = s; g.save(); g.translate(x, y); g.scale(1, 0.6); g.translate(-x, -y); g.fillRect(x - r, y - r, r * 2, r * 2); g.restore(); }
+  // 整體壓暗（保留顏色），再用燈光打亮：亮暗交錯才有氣氛
+  g.globalCompositeOperation = 'multiply'; g.fillStyle = TH.mul; g.fillRect(0, 0, Wd, Hd); g.globalCompositeOperation = 'source-over';
+  const pool = (x, y, r, a, col = TH.light) => { g.save(); g.translate(x, y); g.scale(1, 0.7); const rg = g.createRadialGradient(0, 0, 0, 0, 0, r); rg.addColorStop(0, `rgba(${col},${a})`); rg.addColorStop(0.4, `rgba(${col},${a * 0.5})`); rg.addColorStop(1, `rgba(${col},0)`); g.fillStyle = rg; g.fillRect(-r, -r, r * 2, r * 2); g.restore(); };
+  const lamps = []; for (let y = 130, j = 0; y < Hd; y += 420, j++) for (let x = (j % 2 ? 560 : 260); x < Wd; x += 610) lamps.push([x, y]);
+  g.globalCompositeOperation = 'overlay'; for (const [x, y] of lamps) pool(x, y, 400, fac ? 0.55 : 0.85, fac ? '255,214,170' : TH.light);
+  g.globalCompositeOperation = 'screen'; for (const [x, y] of lamps) { pool(x, y, fac ? 290 : 330, TH.glow * (fac ? 0.56 : 0.62)); if (fac || TH === THEME.stage) { g.save(); g.translate(x, y); g.scale(0.15, 0.9); const s = g.createRadialGradient(0, 0, 0, 0, 0, 150); s.addColorStop(0, `rgba(255,206,130,${TH.glow * 1.1})`); s.addColorStop(1, 'rgba(255,170,80,0)'); g.fillStyle = s; g.fillRect(-150, -150, 300, 300); g.restore(); } }   // 光潔地面上的燈倒影
+  if (TH === THEME.stage) { const cs = ['200,70,255', '255,70,140', '70,140,255']; lamps.forEach(([x, y], i) => pool(x + 290, y + 60, 260, 0.3, cs[i % 3])); }
+  for (const ob of S.obs) { const c = { furnace: '255,110,30', ladle: '255,120,30', kstove: '255,120,40', robot: '80,150,255', vision: '70,140,255', sstage: '255,170,70', blamp: '255,110,50', sled: '220,110,255', bice: '120,170,255', barch: '255,170,70', cnc: '90,140,255' }[ob.k]; if (c) pool(ob.x, ob.y + 10, ob.w * (ob.w < 120 ? 2.6 : 1.05), 0.5, c); }
+  g.globalCompositeOperation = 'source-over';
+  for (let i = 0; i < (fac ? 150 : 260); i++) { const x = rnd() * Wd, y = rnd() * Hd, a = rnd() * 6.3, z = (fac ? 2 : 3) + rnd() * (fac ? 3 : 5); g.save(); g.translate(x, y); g.rotate(a); g.globalAlpha = 0.55; g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(1, 2, z * 1.7, z * 0.8); g.fillStyle = TH.bits[i % TH.bits.length]; g.fillRect(0, 0, z * 1.7, z * 0.8); g.restore(); }
+  g.globalAlpha = 1;
+  // 牆腳暗部
+  const edge = (x0, y0, x1, y1, d, a) => { const lg = g.createLinearGradient(x0, y0, x1, y1); lg.addColorStop(0, `rgba(4,6,14,${a})`); lg.addColorStop(1, 'rgba(4,6,14,0)'); g.fillStyle = lg; g.fillRect(0, 0, Wd, Hd); };
+  edge(0, 0, 0, 170, 0, 0.62); edge(0, Hd, 0, Hd - 150, 0, 0.5); edge(0, 0, 150, 0, 0, 0.5); edge(Wd, 0, Wd - 150, 0, 0, 0.5);
+  // 接地陰影：貼著底部的暗影＋往右下拖的柔影
+  for (const ob of S.obs) {
+    const [bx, , bw] = obBox(ob), cx = bx + bw / 2, d = Math.min(ob.h * 0.42, bw * 0.5), cy = ob.y - d * 0.42;
+    g.save(); g.shadowColor = 'rgba(0,4,12,.62)'; g.shadowBlur = 26 * FS; g.shadowOffsetX = (6000 + 20) * FS; g.shadowOffsetY = 12 * FS; g.fillStyle = '#000';
+    g.beginPath(); if (/glass|sscreen/.test(ob.k)) g.ellipse(cx - 6000, ob.y - 8, bw * 0.5, 20, 0, 0, 6.29); else if (/table|bice|btower|bprize|blamp|splant|bpillar|sstage|furnace/.test(ob.k)) g.ellipse(cx - 6000, cy, bw * 0.47, d * 0.6, 0, 0, 6.29); else { g.moveTo(cx - 6000 - bw * 0.5, cy); g.lineTo(cx - 6000, cy - d * 0.55); g.lineTo(cx - 6000 + bw * 0.5, cy); g.lineTo(cx - 6000, cy + d * 0.62); g.closePath(); } g.fill(); g.restore();
+  }
+  for (const [dk, dx, dy, dw] of F.decor || []) { const di = IMG['flat/o-' + dk]; if (di) { const h = dw * di.height / di.width; g.drawImage(di, dx - dw / 2, dy - h, dw, h); } }
+}
 function drawFlatFloor(S, v, t) {
-  const fk = S.L.flat.floor || 'floor', im = IMG['flat/' + fk];
-  ctx.fillStyle = '#0c0f14'; ctx.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0);
-  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, S.Wt, S.Ht); ctx.clip();
-  if (im) { if (!S._pat || S._patK !== fk) { S._pat = ctx.createPattern(im, 'repeat'); S._patK = fk; } ctx.fillStyle = S._pat; ctx.fillRect(Math.max(0, v.x0), Math.max(0, v.y0), v.x1 - v.x0, v.y1 - v.y0); }
-  else { ctx.fillStyle = '#8a8f96'; ctx.fillRect(0, 0, S.Wt, S.Ht); }
-  for (const [key, fx, fy, fw, fh] of S.L.flat.floors || []) {   // 局部換地板（例：品管室的淺藍灰環氧地坪）
-    const fi = IMG['flat/' + key]; if (!fi) continue; S._pats = S._pats || {}; if (!S._pats[key]) S._pats[key] = ctx.createPattern(fi, 'repeat');
-    ctx.fillStyle = S._pats[key]; ctx.fillRect(fx, fy, fw, fh);
-    ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 10; ctx.strokeRect(fx + 5, fy + 5, fw - 10, fh - 10);
+  const TH = themeOf(S), key = S.L.name + '|' + (IMG['flat/floor'] ? 1 : 0) + '|' + (document.fonts && document.fonts.status);
+  if (floorKey !== key) { buildFloor(S); floorKey = key; }
+  ctx.fillStyle = '#07090e'; ctx.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0);
+  const x0 = Math.max(0, v.x0), y0 = Math.max(0, v.y0), x1 = Math.min(S.Wt, v.x1), y1 = Math.min(S.Ht, v.y1);
+  if (x1 > x0 && y1 > y0) ctx.drawImage(floorCv, x0 * FS, y0 * FS, (x1 - x0) * FS, (y1 - y0) * FS, x0, y0, x1 - x0, y1 - y0);
+  // 後牆：立面圖，左右鏡射接續
+  const im = IMG['flat/' + TH.wall];
+  if (v.y0 < 0 && im) {
+    const w = WALL_H * im.width / im.height, n = Math.ceil(S.Wt / w), ww = S.Wt / n;
+    for (let i = 0; i < n; i++) { const x = i * ww; if (x > v.x1 || x + ww < v.x0) continue; if (i % 2) { ctx.save(); ctx.translate(x + ww, 0); ctx.scale(-1, 1); ctx.drawImage(im, 0, -WALL_H, ww + 1, WALL_H); ctx.restore(); } else ctx.drawImage(im, x, -WALL_H, ww + 1, WALL_H); }
+    ctx.fillStyle = TH.trim; ctx.fillRect(0, -7, S.Wt, 5); ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, -2, S.Wt, 4);
+    ctx.fillStyle = TH.cap; ctx.fillRect(-60, -WALL_H - 26, S.Wt + 120, 28);
   }
-  for (const z of S.L.flat.zones || []) {
-    const [name, x, y, w, h, col] = z;
-    ctx.fillStyle = `rgba(${col},.10)`; ctx.fillRect(x, y, w, h);
-    ctx.strokeStyle = `rgba(${col},.45)`; ctx.lineWidth = 6; ctx.setLineDash([30, 20]); ctx.strokeRect(x + 3, y + 3, w - 6, h - 6); ctx.setLineDash([]);
-    ctx.font = '700 44px "LXGW WenKai TC", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillStyle = `rgba(${col},.55)`; ctx.fillText(name, x + 24, y + 18);
-  }
-  for (const [dk, dx, dy, dw, dh] of S.L.flat.decor || []) { const di = IMG['flat/o-' + dk]; if (di) ctx.drawImage(di, dx - dw / 2, dy - dh, dw, dh); }   // 貼在地上的裝飾（例：樓梯）
-  ctx.restore();
-  // 外牆
-  ctx.strokeStyle = '#263238'; ctx.lineWidth = 60; ctx.strokeRect(-30, -30, S.Wt + 60, S.Ht + 60);
-  ctx.strokeStyle = '#ffb300'; ctx.lineWidth = 8; ctx.setLineDash([36, 28]); ctx.strokeRect(10, 10, S.Wt - 20, S.Ht - 20); ctx.setLineDash([]);
+  // 左右與前方矮牆
+  const side = (x, y, w, h) => { ctx.fillStyle = TH.side; ctx.fillRect(x, y, w, h); };
+  if (v.x0 < 0) { side(-60, -WALL_H - 26, 60, S.Ht + WALL_H + 90); ctx.fillStyle = TH.cap; ctx.fillRect(-60, -WALL_H - 26, 44, S.Ht + WALL_H + 90); ctx.fillStyle = TH.trim; ctx.fillRect(-5, 0, 5, S.Ht); }
+  if (v.x1 > S.Wt) { side(S.Wt, -WALL_H - 26, 60, S.Ht + WALL_H + 90); ctx.fillStyle = TH.cap; ctx.fillRect(S.Wt + 16, -WALL_H - 26, 44, S.Ht + WALL_H + 90); ctx.fillStyle = TH.trim; ctx.fillRect(S.Wt, 0, 5, S.Ht); }
+  if (v.y1 > S.Ht) { side(-60, S.Ht, S.Wt + 120, 64); ctx.fillStyle = TH.cap; ctx.fillRect(-60, S.Ht + 5, S.Wt + 120, 34); ctx.fillStyle = TH.trim; ctx.fillRect(0, S.Ht, S.Wt, 5); }
 }
 // 障礙物、怪物、主角一起依「腳下的 y」排序（站在機台後面會被擋住，站在前面會擋住它）
+// 會發光的擺設：[x, y, 半徑（占圖寬）, 顏色, 強度, 閃動速度（9＝電焊火花）]
+const OB_LIGHT = {
+  furnace: [[0.62, 0.42, 0.4, '255,130,30', 0.4, 5]], ladle: [[0.4, 0.6, 0.5, '255,140,30', 0.4, 6]], robot: [[0.36, 0.5, 0.34, '110,170,255', 0.6, 9]], kstove: [[0.5, 0.48, 0.45, '255,140,40', 0.4, 11]], ksoup: [[0.5, 0.76, 0.3, '80,130,255', 0.25, 8]],
+  cnc: [[0.52, 0.5, 0.24, '90,150,255', 0.35, 3]], vision: [[0.42, 0.42, 0.4, '80,150,255', 0.3, 2]], insp: [[0.35, 0.12, 0.35, '255,225,160', 0.3, 1]], blamp: [[0.5, 0.26, 1.5, '255,130,50', 0.42, 2]], sled: [[0.5, 0.08, 1.6, '255,220,150', 0.4, 4], [0.5, 0.5, 1.3, '220,100,255', 0.25, 3]],
+  sstage: [[0.5, 0.35, 0.34, '255,190,90', 0.3, 2], [0.22, 0.4, 0.14, '255,210,120', 0.3, 7], [0.78, 0.4, 0.14, '255,210,120', 0.3, 6]], barch: [[0.5, 0.3, 0.5, '255,190,90', 0.28, 3]], bice: [[0.5, 0.35, 0.5, '150,190,255', 0.28, 2]],
+};
 function drawFlatEntities(S, t, o, v) {
   const list = [];
-  for (const ob of S.obs) if (ob.x + ob.w > v.x0 && ob.x - ob.w < v.x1 && ob.y > v.y0 && ob.y - ob.h < v.y1) list.push({ y: ob.y, d: () => { const im = IMG['flat/o-' + ob.k]; if (im) ctx.drawImage(im, ob.x - ob.w / 2, ob.y - ob.h, ob.w, ob.h); else { ctx.fillStyle = '#546e7a'; ctx.fillRect(ob.x - ob.w / 2, ob.y - ob.h, ob.w, ob.h); }
-    if (ob.k === 'furnace' || ob.k === 'ladle') { ctx.globalCompositeOperation = 'lighter'; glowDisk(ob.x, ob.y - ob.h * 0.6, ob.w * 0.55, `rgba(255,120,30,${0.22 + 0.08 * Math.sin(t * 5 + ob.x)})`); glowDisk(ob.x, ob.y - 6, ob.w * 0.7, 'rgba(255,90,20,.12)'); ctx.globalCompositeOperation = 'source-over'; }
-    else if (ob.k === 'robot' && Math.sin(t * 9 + ob.x) > 0.6) { ctx.globalCompositeOperation = 'lighter'; glowDisk(ob.x - ob.w * 0.2, ob.y - ob.h * 0.3, 44, 'rgba(120,180,255,.5)'); ctx.globalCompositeOperation = 'source-over'; } } });
+  for (const m of S.mons) {   // 怪物的影子先畫在地上（飛的影子小而淡、離身體遠一點）
+    if (m.dead || m.x < v.x0 || m.x > v.x1 || m.y < v.y0 || m.y > v.y1) continue;
+    const r = m.r * (m.d.boss ? 1.35 : 1); ctx.fillStyle = m.d.fly ? 'rgba(0,6,16,.24)' : 'rgba(0,6,16,.38)'; ctx.beginPath(); ctx.ellipse(m.x + r * 0.12, m.y + 2, r * (m.d.fly ? 0.75 : 1), r * (m.d.fly ? 0.26 : 0.36), 0, 0, 6.29); ctx.fill();
+  }
+  for (const ob of S.obs) if (ob.x + ob.w > v.x0 && ob.x - ob.w < v.x1 && ob.y > v.y0 && ob.y - ob.h * 1.3 < v.y1) list.push({ y: ob.y, d: () => {
+    const im = IMG['flat/o-' + ob.k], [bx, by, bw, bh] = obBox(ob), p = S.p;
+    const hide = p.y < ob.y && p.y > by + 10 && p.x > bx - 6 && p.x < bx + bw + 6;   // 主角走到後面：機台變半透明，不會找不到自己
+    ob.fa = (ob.fa ?? 1) + ((hide ? 0.45 : 1) - (ob.fa ?? 1)) * 0.18; ctx.globalAlpha = ob.fa;
+    if (im) ctx.drawImage(im, bx, by, bw, bh); else { ctx.fillStyle = '#546e7a'; ctx.fillRect(bx, by, bw, bh); }
+    ctx.globalAlpha = 1;
+    const L = OB_LIGHT[ob.k]; if (L) { ctx.globalCompositeOperation = 'lighter'; for (const [lx, ly, lr, col, a, sp] of L) { const k = sp === 9 ? (Math.sin(t * 23 + ob.x) + Math.sin(t * 37) > 0.1 ? 1 : 0.25) : 0.8 + 0.2 * Math.sin(t * sp + ob.x); glowDisk(bx + bw * lx, by + bh * ly, bw * lr, `rgba(${col},${a * k})`); } ctx.globalCompositeOperation = 'source-over'; }
+  } });
   for (const m of S.mons) { if (m.dead) continue; const off = m.d.fly ? m.r * 1.9 : m.r * 0.95; list.push({ y: m.y, d: () => { ctx.save(); ctx.translate(0, -off); drawMon(S, m, t, v); ctx.restore(); } }); }
   list.push({ y: S.p.y, d: () => drawPlayer(S, t, o) });
   list.sort((a, b) => a.y - b.y);
@@ -348,12 +442,15 @@ function drawGems(S, t) {
 }
 function drawMon(S, m, t, v) {
   if (m.x < v.x0 || m.x > v.x1 || m.y < v.y0 || m.y > v.y1) return;
-  const ik = (S.L.skin ? S.L.skin + '-' : '') + m.d.img, im = IMG[ik] || IMG[m.d.img];
-  const sz = m.r * (m.k === 'bat' ? 3.2 : 2.7);
+  let ik = (S.L.skin ? S.L.skin + '-' : '') + m.d.img; if (!IMG[ik]) ik = m.d.img;
+  const ai = m.d.boss && m.ai;   // Boss 出招時換成攻擊那一格
+  if (ai && (ai.hit > 0 || ['dash', 'open', 'spin', 'stop'].includes(ai.ph)) && IMG[ik + '-a']) ik += '-a';
+  const im = IMG[ik];
+  const sz = m.r * (m.d.boss ? 3.7 : m.k === 'bat' ? 3.5 : 2.9);
   const spd = m.stun > 0 ? 0 : 1;
   ctx.save();
   ctx.translate(m.x, m.y);
-  if (!m.d.fly && !m.cl && m.y > FY(m.f) - m.r - 4) { ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(0, m.r - 2, m.r * 0.9, 6, 0, 0, 6.29); ctx.fill(); }
+  if (!S.flat && !m.d.fly && !m.cl && m.y > FY(m.f) - m.r - 4) { ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(0, m.r - 2, m.r * 0.9, 6, 0, 0, 6.29); ctx.fill(); }
   let rot = 0, sy = 1, bob = 0;
   if (m.cl) rot = -1.35 * m.face + Math.sin(t * 14 + m.ph) * 0.2;
   else if (m.d.fly) { bob = Math.sin(t * (m.k === 'bat' ? 14 : 3) + m.ph) * (m.k === 'bat' ? 4 : 7); sy = m.k === 'bat' ? 1 + Math.sin(t * 22 + m.ph) * 0.15 : 1; }
@@ -368,7 +465,7 @@ function drawMon(S, m, t, v) {
         else if (a.hit > 0) { const k = a.hit / 0.35; sy = 1 - 0.16 * k; sxB = 1 + 0.12 * k; }
       } else if (m.d.ai === 'roll') {
         if (a.ph === 'aim') { sxB = 0.9; sy = 1.06; shx = Math.sin(t * 60) * 4; }
-        else if (a.ph === 'dash') { rot = t * 18 * (a.dashV >= 0 ? 1 : -1); sy = 1; }
+        else if (a.ph === 'dash') { rot = 0.1 + Math.sin(t * 26) * 0.07; shx = Math.sin(t * 60) * 3; sy = 1 + Math.sin(t * 22) * 0.05; }
         else if (a.ph === 'rest') { rot = Math.sin(t * 9) * 0.12; sy = 0.94 + Math.sin(t * 5) * 0.03; }
       } else if (m.d.ai === 'lobster') {
         if (a.ph === 'wind') { rot = -0.14 * m.face; sy = 1.1; shx = Math.sin(t * 40) * 3; }
@@ -389,7 +486,7 @@ function drawMon(S, m, t, v) {
     const w = sz, h = sz * im.height / im.width;
     ctx.drawImage(im, -w / 2, -h / 2 - (m.d.fly ? 0 : h * 0.08), w, h);
     let tintC = null, ta = 0;
-    if (m.flash > 0) { tintC = 'w'; ta = 0.45; }   // 被打的白閃：不要整隻變全白（在白色地板上會像一塊白斑）
+    if (m.flash > 0) { tintC = 'w'; ta = m.d.boss ? 0.2 : 0.45; }   // 被打的白閃：不要整隻變全白（在白色地板上會像一塊白斑）
     else if (m.burn > 0) { tintC = 'o'; ta = 0.5; m.burn -= 1 / 60; }
     else if (m.cold > 0 || m.stun > 0) { tintC = 'b'; ta = m.stun > 0 ? 0.35 : 0.3; }
     if (tintC) { ctx.globalAlpha = ta; ctx.drawImage(IMG[ik + tintC] || IMG[m.d.img + tintC], -w / 2, -h / 2 - (m.d.fly ? 0 : h * 0.08), w, h); ctx.globalAlpha = 1; }
@@ -411,7 +508,9 @@ function drawPlayer(S, t, o) {
     ctx.strokeStyle = `rgba(255,120,90,${0.45 + 0.15 * Math.sin(t * 5)})`; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.ellipse(p.x, p.y - 56, 52, 66, 0, 0, 6.29); ctx.stroke();
   }
-  ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(p.x, p.y - 2, 30, 7, 0, 0, 6.29); ctx.fill();
+  if (S.flat) { ctx.globalCompositeOperation = 'lighter'; glowDisk(p.x, p.y - 30, 120, 'rgba(255,170,90,.12)'); ctx.globalCompositeOperation = 'source-over'; ctx.strokeStyle = 'rgba(255,226,120,.75)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(p.x, p.y, 36, 13, 0, 0, 6.29); ctx.stroke(); }   // 腳下金圈：怪多的時候一眼找到自己
+  ctx.fillStyle = 'rgba(0,4,12,.45)'; ctx.beginPath(); ctx.ellipse(p.x + 3, p.y, 31, 10, 0, 0, 6.29); ctx.fill();
+  drawSaws(S, true);
   HERO.draw(ctx, 'bian', p.x, p.y + 2, D.PLAYER.h, { red: p.hurtT > 0 ? 0.38 : 0 });
   // 冰棒寒氣
   const fr = CORE.sv(S, 'frost');
@@ -483,14 +582,14 @@ function drawHrp(S, t, o) {
   const h = S.hrp; if (!h || o.story) return;
   const pt = S.partners.find((x) => x.k === 'hr'), v = D.JOBS.hr.lv[Math.min(3, (pt && pt.tier) || 1)], cy = S.flat ? h.y : h.y - 52;
   if (v.overtime) { ctx.strokeStyle = 'rgba(190,140,255,.4)'; ctx.lineWidth = 4; ctx.setLineDash([14, 12]); ctx.lineDashOffset = -t * 30; ctx.beginPath(); ctx.arc(h.x, cy, v.overtime.r, 0, 6.29); ctx.stroke(); ctx.setLineDash([]); glowDisk(h.x, cy, v.overtime.r, 'rgba(150,100,220,.06)'); }
-  ctx.fillStyle = h.climbing ? 'rgba(0,0,0,0)' : 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(h.x, h.y - 2, 26, 6, 0, 0, 6.29); ctx.fill();
+  ctx.fillStyle = h.climbing ? 'rgba(0,0,0,0)' : 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(h.x + 3, h.y, 28, 9, 0, 0, 6.29); ctx.fill();
   HERO.draw(ctx, 'hrp', h.x, h.y + 2, 112, {});
   if (h.age < 2.4) bubble(h.x, h.y - 160, '考績我來評！');
 }
 function drawWk(S, t, o) {
   for (const tu of S.pTurrets) drawTurret(tu, t);
   const h = S.wk; if (!h || o.story) return;
-  ctx.fillStyle = h.climbing ? 'rgba(0,0,0,0)' : 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(h.x, h.y - 2, 26, 6, 0, 0, 6.29); ctx.fill();
+  ctx.fillStyle = h.climbing ? 'rgba(0,0,0,0)' : 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(h.x + 3, h.y, 28, 9, 0, 0, 6.29); ctx.fill();
   HERO.draw(ctx, 'mtp', h.x, h.y + 2, 112, {});
   if (h.age < 2.4) bubble(h.x, h.y - 160, '砲台我來架！');
 }
@@ -515,7 +614,7 @@ function drawNurse(S, t, o) {
   drawSyringes(S);
   const h = S.nurse; if (!h || o.story) return;
   const nurse = h.ph === 'heal' || (h.ph === 'tf' && h.t > 0.3);
-  ctx.fillStyle = h.climbing ? 'rgba(0,0,0,0)' : 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(h.x, h.y - 2, 26, 6, 0, 0, 6.29); ctx.fill();
+  ctx.fillStyle = h.climbing ? 'rgba(0,0,0,0)' : 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(h.x + 3, h.y, 28, 9, 0, 0, 6.29); ctx.fill();
   const white = h.ph === 'tf' ? Math.min(1, h.t * 2.5) : h.ph === 'back' ? 1 - h.t / 0.6 : 0;
   HERO.draw(ctx, nurse ? 'tuN' : 'tu', h.x, h.y + 2, 112, { white: white > 0 ? white * 0.9 : 0 });
   ctx.font = '700 22px "LXGW WenKai TC", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -533,7 +632,7 @@ function drawHelper(S, t, o) {
   const h = S.helper; if (!h || o.story) return;
   const flying = h.ph === 'fight';
   const k = flying ? 'needle' : 'zhang';
-  if (!flying) { ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(h.x, h.y - 2, 28, 6, 0, 0, 6.29); ctx.fill(); }
+  if (!flying) { ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(h.x + 3, h.y, 32, 10, 0, 0, 6.29); ctx.fill(); }
   const white = h.ph === 'tf' ? Math.min(1, h.t * 2) : h.ph === 'back' ? 1 - h.t / 0.6 : 0;
   HERO.draw(ctx, k, h.x, h.y + (flying ? Math.sin(t * 4) * 6 : 2), 120, { white: white > 0 ? white * 0.9 : 0 });
   ctx.font = '700 22px "LXGW WenKai TC", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -640,18 +739,29 @@ function drawHRAura(S, t) {
 // 機台操作員的旋轉鋸盤（繞著身體轉）
 function drawJob(S, t) {
   const j = S.job; if (j && j.id === 'mt') return drawMaint(S, t);
-  if (!j || j.id !== 'op' || j.tier < 1) return;
+  drawSaws(S, false);
+}
+// 鋸盤繞身：繞到後面的先畫（在主角身後），前面的後畫，臉才不會被擋住
+function drawSaws(S, back) {
+  const j = S.job; if (!j || j.id !== 'op' || j.tier < 1) return;
   const v = D.JOBS.op.lv[j.tier].saw, cx = S.p.x, cy = CORE.pc(S);
   for (let i = 0; i < v.n; i++) {
-    const a = S.p.sawA + i * Math.PI * 2 / v.n, x = cx + Math.cos(a) * v.r, y = cy + Math.sin(a) * v.r, R0 = 24 + j.tier * 2;
-    ctx.save(); ctx.translate(x, y); ctx.rotate(S.p.sawA * 5);
-    ctx.fillStyle = 'rgba(255,200,80,.25)'; ctx.beginPath(); ctx.arc(0, 0, R0 + 9, 0, 6.29); ctx.fill();
-    ctx.fillStyle = '#b8c2c8'; ctx.beginPath();
-    for (let q = 0; q < 16; q++) { const aa = q * Math.PI / 8, r = q % 2 ? R0 - 6 : R0 + 6; ctx.lineTo(Math.cos(aa) * r, Math.sin(aa) * r); }
-    ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#263238'; ctx.lineWidth = 3; ctx.stroke();
-    ctx.fillStyle = '#546e7a'; ctx.beginPath(); ctx.arc(0, 0, R0 * 0.45, 0, 6.29); ctx.fill(); ctx.fillStyle = '#eceff1'; ctx.beginPath(); ctx.arc(0, 0, R0 * 0.16, 0, 6.29); ctx.fill();
-    ctx.restore();
+    const a = S.p.sawA + i * Math.PI * 2 / v.n, x = cx + Math.cos(a) * v.r, y = cy + Math.sin(a) * v.r, R0 = 24 + j.tier * 2.5; if ((Math.sin(a) < 0) !== back) continue;
+    ctx.lineCap = 'butt';   // 火花拖尾：彎月形，越靠近鋸盤越亮越寬
+    for (const [w, col, al] of [[1.15, '255,120,30', 0.34], [0.62, '255,190,70', 0.5], [0.22, '255,244,200', 0.75]]) for (let q = 0; q < 14; q++) { const k = 1 - q / 14, a1 = a - q * 0.085; ctx.strokeStyle = `rgba(${col},${al * k * k})`; ctx.lineWidth = R0 * 1.5 * w * k + 0.5; ctx.beginPath(); ctx.arc(cx, cy, v.r + (1 - k) * 10, a1 - 0.088, a1); ctx.stroke(); }
+    ctx.globalCompositeOperation = 'lighter'; glowDisk(x, y, R0 * 1.9, 'rgba(255,150,50,.42)'); ctx.globalCompositeOperation = 'source-over';
+    ctx.save(); ctx.translate(x, y); ctx.rotate(S.p.sawA * 5); const d = (R0 + 7) * 2; ctx.drawImage(sawSprite(), -d / 2, -d / 2, d, d); ctx.restore();
   }
+}
+let sawCv = null;
+function sawSprite() {   // 鋸盤：先畫好一張大圖（鋼面反光、斜齒、深色描邊）再縮小貼
+  if (sawCv) return sawCv; sawCv = document.createElement('canvas'); sawCv.width = sawCv.height = 192; const g = sawCv.getContext('2d'); g.translate(96, 96);
+  g.beginPath(); for (let q = 0; q < 14; q++) { const a = q * Math.PI / 7; g.lineTo(Math.cos(a) * 74, Math.sin(a) * 74); g.lineTo(Math.cos(a + 0.1) * 91, Math.sin(a + 0.1) * 91); g.lineTo(Math.cos(a + 0.22) * 88, Math.sin(a + 0.22) * 88); g.lineTo(Math.cos(a + 0.26) * 72, Math.sin(a + 0.26) * 72); } g.closePath();
+  const lg = g.createLinearGradient(-70, -70, 70, 70); lg.addColorStop(0, '#f6f8f8'); lg.addColorStop(0.45, '#9fabb2'); lg.addColorStop(0.55, '#e8eef0'); lg.addColorStop(1, '#6f7d86'); g.fillStyle = lg; g.fill(); g.lineJoin = 'round'; g.lineWidth = 7; g.strokeStyle = '#2b1a12'; g.stroke();
+  g.fillStyle = 'rgba(255,255,255,.55)'; for (const a of [-2.5, 0.64]) { g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 66, a, a + 0.36); g.fill(); }
+  g.strokeStyle = 'rgba(43,26,18,.35)'; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 58, 0, 6.29); g.stroke();
+  g.fillStyle = '#e0a22a'; g.beginPath(); g.arc(0, 0, 30, 0, 6.29); g.fill(); g.lineWidth = 6; g.strokeStyle = '#2b1a12'; g.stroke(); g.fillStyle = '#3a2a22'; g.beginPath(); g.arc(0, 0, 11, 0, 6.29); g.fill();
+  return sawCv;
 }
 // 維修員：夾具陷阱（地上的鐵夾）與自動砲台
 function drawMaint(S, t) {
@@ -667,7 +777,7 @@ function drawMaint(S, t) {
   for (const tu of S.turrets) drawTurret(tu, t);
 }
 function drawHpBar(S) {
-  const p = S.p, x = p.x, y = p.y - D.PLAYER.h - 24;
+  const p = S.p, x = p.x, y = p.y - D.PLAYER.h - (S.flat ? 42 : 24);
   if (p.slowT > 0) { ctx.strokeStyle = 'rgba(200,240,255,.9)'; ctx.fillStyle = 'rgba(160,220,255,.22)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, p.y - 56, 62, 0, 6.29); ctx.fill(); ctx.stroke(); }   // 被泡泡黏住
   if (S.job && S.job.id) {   // 職稱（頭上）
     const JB = D.JOBS[S.job.id], txt = JB.titles[S.job.tier] + ' ' + '★'.repeat(S.job.tier);

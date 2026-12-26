@@ -1,7 +1,8 @@
 // 主程式：畫面切換、搖桿、遊戲迴圈、上方資訊、升級卡、劇情對話、存檔
-import * as HERO from './hero.js?v=119';
-import * as R from './render.js?v=54';
-import { runChallenge } from './challenge.js?v=122';
+import * as HERO from './hero.js?v=203';
+import * as R from './render.js?v=108';
+import { playEnding, stopEnding } from './ending.js?v=6';
+import { runChallenge } from './challenge.js?v=149';
 
 const CORE = window.CORE, D = window.DATA, SND = window.SND;
 // 建立一關：先依該關的場景（工廠／尾牙）換武器名稱與圖示
@@ -13,6 +14,7 @@ let talkQ = [], talkI = 0, talkDone = null, typeT = 0, cardsAt = 0, tipT = 0, st
 let view = { w: 720, h: 1280 }, uiScale = 1;
 const joy = { id: null, bx: 0, by: 0, x: 0, y: 0, on: false };
 const keys = new Set();
+const TEST = /[?&](test|bot)/.test(location.search);   // 測試模式：網址加 ?test 才會出現「選關（測試）」
 const BOT_ON = /[?&]bot/.test(location.search);   // 測試：自動玩、自動選卡
 if (BOT_ON) { const sc = document.createElement('script'); sc.src = 'js/bot.js'; document.head.appendChild(sc); }
 
@@ -97,7 +99,7 @@ function readInput() {
 
 // ---------- 畫面切換 ----------
 const SCREENS = ['op', 'loading', 'title', 'select', 'hud', 'cards', 'talk', 'pause', 'result', 'wait', 'tip', 'ending'];
-function show(...ids) { for (const s of SCREENS) $(s).classList.toggle('hide', !ids.includes(s)); }
+function show(...ids) { document.body.dataset.scr = ids[0] || ''; for (const s of SCREENS) $(s).classList.toggle('hide', !ids.includes(s)); }
 
 function goTitle() {
   mode = 'title'; story = true;
@@ -105,9 +107,10 @@ function goTitle() {
   S = mk(1, { seed: 7, vw: view.w, vh: view.h });   // 片頭／標題用工廠場景（第 2 關的剖面）
   S.p.x = 1.5 * D.ROOM.W; S.camDy = view.h * 0.14; CORE.updCam(S, 1);
   show('title'); SND.music('song'); syncDiff(); syncGender();
-  const run = loadRun(), bc = $('bContinue');
+  const run = loadRun() || (save.next && D.LEVELS[save.next] ? { li: save.next, hard: save.hard, t: 0 } : null), bc = $('bContinue');   // 打到一半的存檔，或已經過關、等著打的下一關
+  $('bSelect').classList.toggle('hide', !TEST);
   bc.classList.toggle('hide', !run);
-  if (run) bc.innerHTML = `繼續<small>第 ${run.li + 1} 關${run.hard ? '・困難' : ''}・${fmt(run.t)}</small>`;
+  if (run) bc.innerHTML = `繼續<small>第 ${run.li + 1} 關${run.hard ? '・困難' : ''}${run.t > 0 ? '・' + fmt(run.t) : '・從頭打'}</small>`;
   $('bStart').textContent = run ? '重新開始' : '開始';
   $('bStart').classList.toggle('big', !run);
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone;
@@ -142,11 +145,11 @@ for (const id of ['diffT', 'diffS']) for (const b of $(id).querySelectorAll('but
 function syncGender() { save.gender = 'm'; HERO.setPlayer('m'); }   // 只保留男工人當主角
 const SKF = () => D.skin === 'f';
 // 任務道具圖示（items 圖；200 以上是工廠道具 items2）
-const itemPos = (i) => i >= 200 ? `background-image:url(art/items2.webp?v=70);background-position:${((i - 200) % 4) * 33.333}% ${((i - 200) >> 2) * 33.333}%` : `background-position:${(i % 4) * 33.333}% ${(i >> 2) * 33.333}%`;
-const iconPos = (i) => i >= 200 ? `background-image:url(art/items2.webp?v=70);background-position:${((i - 200) % 4) * 33.333}% ${((i - 200) >> 2) * 33.333}%`
+const itemPos = (i) => i >= 200 ? `background-image:url(art/items2.webp?v=100);background-position:${((i - 200) % 4) * 33.333}% ${((i - 200) >> 2) * 33.333}%` : `background-position:${(i % 4) * 33.333}% ${(i >> 2) * 33.333}%`;
+const iconPos = (i) => i >= 200 ? `background-image:url(art/items2.webp?v=100);background-position:${((i - 200) % 4) * 33.333}% ${((i - 200) >> 2) * 33.333}%`
   : i === 'hero' ? `background-image:url(${HERO_ICON});background-size:contain;background-position:center`
-  : i >= 100 ? `background-image:url(art/skills2${SKF() ? 'f' : ''}.webp?v=70);background-position:${((i - 100) % 4) * 33.333}% ${((i - 100) >> 2) * 33.333}%`
-  : `${SKF() ? 'background-image:url(art/skillsf.webp?v=70);' : ''}background-position:${(i % 4) * 33.333}% ${(i >> 2) * 33.333}%`;
+  : i >= 100 ? `background-image:url(art/skills2${SKF() ? 'f' : ''}.webp?v=100);background-position:${((i - 100) % 4) * 33.333}% ${((i - 100) >> 2) * 33.333}%`
+  : `${SKF() ? 'background-image:url(art/skillsf.webp?v=100);' : ''}background-position:${(i % 4) * 33.333}% ${(i >> 2) * 33.333}%`;
 const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 function fullscreen() {
@@ -154,7 +157,7 @@ function fullscreen() {
   if (!document.fullscreenElement && el.requestFullscreen && !/iPhone|iPad|iPod/.test(navigator.userAgent)) el.requestFullscreen().catch(() => {});
 }
 
-// ---------- 片頭：約 6 秒，跟歌對拍（1.6 秒南瓜仔衝出來、3.24 秒片名砸下來），點一下或「跳過」直接到標題 ----------
+// ---------- 片頭：約 6 秒，跟歌對拍（1.6 秒小怪衝出來、3.24 秒片名砸下來），點一下或「跳過」直接到標題 ----------
 const OP = { hit: 1.58, slam: 3.24, sub: 3.9, end: 6.4 };
 let opT = 0, opCam = null, opStep = 0;
 function startOP() {
@@ -171,14 +174,14 @@ function stepOP(dt) {
   const st = SND.songTime();
   opT = st > 0.05 && Math.abs(st - opT) < 1 ? st : opT + dt;   // 有聲音就跟歌的時間走
   const k = Math.min(1, opT / 3.0), e = 1 - Math.pow(1 - k, 3);
-  S.cam.x = opCam.x; S.cam.y = opCam.y - 1100 * (1 - e);   // 從夜空往下搖到校舍
+  S.cam.x = opCam.x; S.cam.y = opCam.y - 1100 * (1 - e);   // 從上方往下搖到主角
   const op = $('op');
   if (opStep === 0 && opT > 0.25) { opStep = 1; op.classList.add('line'); }
-  if (opStep === 1 && opT >= OP.hit) {   // 南瓜仔、蝙蝠衝過去
+  if (opStep === 1 && opT >= OP.hit) {   // 地面怪、飛行怪衝過去（平面地圖：位置跟著主角與鏡頭算）
     opStep = 2; R.events(S, [{ k: 'flash' }]);
     const M = D.MONS;
-    for (let i = 0; i < 12; i++) S.mons.push({ id: -i - 1, k: 'pumpkin', d: M.pumpkin, r: M.pumpkin.r, x: opCam.x - view.w / 2 - 60 - i * 52, y: -M.pumpkin.r - (i % 3) * 18, f: 0, face: 1, ph: i * 1.7, cl: null, stun: 0, flash: 0, hp: 1, max: 1, vx: 260 + (i % 4) * 20 });
-    for (let i = 0; i < 6; i++) S.mons.push({ id: -100 - i, k: 'bat', d: M.bat, r: M.bat.r, x: opCam.x + view.w / 2 + 60 + i * 70, y: -560 - (i % 3) * 70, f: 1, face: -1, ph: i, cl: null, stun: 0, flash: 0, hp: 1, max: 1, vx: -320 });
+    for (let i = 0; i < 12; i++) S.mons.push({ id: -i - 1, k: 'pumpkin', d: M.pumpkin, r: M.pumpkin.r, x: opCam.x - view.w / 2 - 60 - i * 52, y: S.flat ? S.p.y + 40 + (i % 3) * 38 : -M.pumpkin.r - (i % 3) * 18, f: 0, face: 1, ph: i * 1.7, cl: null, stun: 0, flash: 0, hp: 1, max: 1, vx: Math.max(300, view.w * 0.42) + (i % 4) * 20 });
+    for (let i = 0; i < 6; i++) S.mons.push({ id: -100 - i, k: 'bat', d: M.bat, r: M.bat.r, x: opCam.x + view.w / 2 + 60 + i * 70, y: S.flat ? opCam.y - view.h * 0.02 + (i % 3) * 64 : -560 - (i % 3) * 70, f: 1, face: -1, ph: i, cl: null, stun: 0, flash: 0, hp: 1, max: 1, vx: -Math.max(320, view.w * 0.45) });
   }
   for (const m of S.mons) m.x += m.vx * dt;
   if (opStep === 2 && opT >= OP.slam) { opStep = 3; op.classList.add('slam'); R.events(S, [{ k: 'boom' }, { k: 'flash' }]); }
@@ -192,7 +195,7 @@ $('op').addEventListener('pointerdown', (e) => { if (e.target.id !== 'opSkip' &&
 // ---------- 開始一關 ----------
 let carry = null;   // 上一關結束時的職業、階級、夥伴、強化，帶到下一關
 function startLevel(i) {
-  li = i; fullscreen(); clearRun();
+  li = i; fullscreen(); clearRun(); save.next = i; persist();   // 記住打到第幾關：輸了回標題，按「繼續」還是這一關
   S = mk(i, { vw: view.w, vh: view.h, hard: !!save.hard });
   R.setZoom(S.flat ? 1.35 : 1); layout();   // 平面地圖放大一點
   if (i === 0) { carry = null; if (save.carry) { save.carry = null; persist(); } }   // 從第 1 關開始＝重新來過
@@ -230,7 +233,7 @@ function showJobStart() {
 }
 // 接著上次存的地方玩（不重播劇情）
 function continueRun() {
-  const o = loadRun(); if (!o) { startLevel(0); return; }
+  const o = loadRun(); if (!o) { startLevel(save.next || 0); return; }
   fullscreen();
   li = o.li; S = CORE.restore(o, { vw: view.w, vh: view.h }); acc = 0; joy.id = null; joy.on = false;
   R.setZoom(S.flat ? 1.35 : 1); layout();
@@ -478,78 +481,23 @@ function cleared() {
     HERO.stopAct('bian');
     // 拿齊東西、撐過撤離後，老闆請你上台挑戰；挑戰過了才算過關
     runChallenge(li, () => {
-      save.open = Math.max(save.open, Math.min(D.LEVELS.length, li + 2)); persist();
+      save.open = Math.max(save.open, Math.min(D.LEVELS.length, li + 2)); save.next = li + 1 < D.LEVELS.length ? li + 1 : 0; persist();
       talk(D.STORY[S.L.story].outro, () => (li === D.LEVELS.length - 1 ? startEnding() : result(true)));
     }, !!S.hard);
   }, 1600);
 }
 
 // ---------- 結尾：開席大合照、最後一段對白、成績與致謝 ----------
-let endRaf = 0, endTimer = 0;
 function startEnding() {
   mode = 'ending'; story = false; joy.on = false; SND.urgent(false); SND.music('play'); show('ending');
-  const root = $('ending'), cv = $('endCv'), box = $('endBox'), panel = $('endPanel');
-  panel.style.display = 'none'; box.style.display = 'block'; $('endTitle').style.display = 'block';
-  const fit = () => { cv.width = root.clientWidth; cv.height = root.clientHeight; }; fit();
-  const g = cv.getContext('2d');
-  const other = save.gender === 'f' ? 'workerM' : 'workerF';
-  const cast = [[other, -2], ['zhang', -1], ['bian', 0], ['tu', 1], ['needle', 2]];   // 角色與水平位置（相對畫面中央）
-  for (const [k] of cast) { HERO.act(k, 'sig_bian', true); }
-  let last = performance.now(), tt = 0, cfT = 0;
-  const loop = (now) => {
-    if (mode !== 'ending') return;
-    const dt = Math.min(0.05, (now - last) / 1000); last = now; tt += dt; cfT -= dt;
-    if (cv.width !== root.clientWidth || cv.height !== root.clientHeight) fit();
-    const W = cv.width, H = cv.height, hh = Math.min(W * 0.26, H * 0.42), fy = H * 0.74, step = Math.min(W * 0.19, hh * 0.85);
-    g.clearRect(0, 0, W, H);
-    for (const [k, off] of cast) {
-      HERO.update(k, dt, tt, { speed: 0, face: 1, front: true });
-      g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(W / 2 + off * step, fy, hh * 0.28, hh * 0.06, 0, 0, 6.29); g.fill();
-      HERO.draw(g, k, W / 2 + off * step, fy, hh);
-    }
-    if (cfT <= 0) { cfT = 1.2; endConfetti(root); }
-    endRaf = requestAnimationFrame(loop);
-  };
-  cancelAnimationFrame(endRaf); endRaf = requestAnimationFrame(loop);
-  const LINES = [
-    ['zhang', '各位同仁，今年大家辛苦了。老闆說幾句話就好——'],
-    ['bian', '老闆，我可以吃尾牙了嗎？'],
-    ['zhang', '開動！'],
-    ['tu', '現在是晚上九點啦！快來吃飯～'],
-    ['bian', '終於可以吃尾牙了！'],
-  ];
-  let i = -1, typing = false;
-  const next = () => {
-    if (typing) { clearInterval(endTimer); $('endText').textContent = LINES[i][1]; typing = false; return; }
-    i++;
-    if (i >= LINES.length) { finishEnding(); return; }
-    const [who, text] = LINES[i]; $('endWho').textContent = D.NAMES[who]; $('endText').textContent = '';
-    HERO.act(who === 'bian' ? 'bian' : who, 'sig_bian', true);
-    typing = true; let n = 0; clearInterval(endTimer);
-    endTimer = setInterval(() => { n++; $('endText').textContent = text.slice(0, n); SND.play('talk'); if (n >= text.length) { clearInterval(endTimer); typing = false; } }, 38);
-    SND.play('tap');
-  };
-  box.onclick = next; next();
-}
-function finishEnding() {
-  clearInterval(endTimer); $('endBox').style.display = 'none'; $('endTitle').style.display = 'none';
   const B = save.hard ? save.bestH : save.best; let total = 0, n = 0;
   const rows = D.LEVELS.map((L, i) => { const t = B[i]; if (t != null) { total += t; n++; } return `<tr><td>第 ${i + 1} 關　${L.name}</td><td>${t != null ? fmt(t) : '—'}</td></tr>`; });
-  $('endStats').innerHTML = rows.join('') + (n === D.LEVELS.length ? `<tr><td><b>總計（最快紀錄）</b></td><td><b>${fmt(total)}</b></td></tr>` : '');
-  $('endPanel').style.display = 'flex'; SND.play('clear');
+  playEnding({ gender: save.gender, names: D.NAMES, snd: SND, stats: rows.join('') + (n === D.LEVELS.length ? `<tr class="sum"><td>總計（最快紀錄）</td><td>${fmt(total)}</td></tr>` : '') });
 }
 window.__startEnding = startEnding;   // 測試用：直接看結尾
-function leaveEnding() { cancelAnimationFrame(endRaf); clearInterval(endTimer); }
+const leaveEnding = stopEnding;
 $('endAgain').onclick = () => { SND.play('tap'); leaveEnding(); startLevel(0); };
 $('endTitleBtn').onclick = () => { SND.play('tap'); leaveEnding(); goTitle(); };
-function endConfetti(host) {
-  const cols = ['#ffd24a', '#ff5a4a', '#7dffc8', '#69b7ff', '#ff8ad8', '#fff'];
-  for (let k = 0; k < 24; k++) {
-    const d = document.createElement('div'), w = 7 + Math.random() * 7, x = Math.random() * 100;
-    d.style.cssText = `position:absolute;left:${x}%;top:-20px;width:${w}px;height:${w * 1.6}px;background:${cols[k % cols.length]};border-radius:2px;pointer-events:none;z-index:1`; host.appendChild(d);
-    const a = d.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: `translate(${(Math.random() - 0.5) * 120}px,${innerHeight + 40}px) rotate(${(Math.random() - 0.5) * 900}deg)`, opacity: 1 }], { duration: 2200 + Math.random() * 1800, easing: 'ease-in' }); a.onfinish = () => d.remove();
-  }
-}
 function failed() {
   clearRun();
   mode = 'dead'; joy.on = false; SND.urgent(false); SND.music(null);
@@ -568,7 +516,7 @@ function result(win) {
   $('rLine').textContent = win ? (last ? '尾牙開席囉！全部區域都走完了。' : '老闆評語：小六今天很努力，快可以吃尾牙了（還不行）。') : got < 3 ? '再來一次！先挑能打一整圈的武器會比較好過。' : '東西都拿到了，差一點！撤離時記得一直走位。';
   $('rNext').textContent = win ? (last ? '再玩一次' : '下一關') : '再來一次';
   $('rNext').onclick = () => { SND.play('tap'); startLevel(win ? (last ? 0 : li + 1) : li); };
-  $('rMenu').onclick = () => { SND.play('tap'); goSelect(); };
+  $('rMenu').onclick = () => { SND.play('tap'); if (TEST) goSelect(); else goTitle(); };
   SND.play(win ? 'clear' : 'dead');
 }
 
@@ -624,7 +572,7 @@ function handleEvents() {
       case 'bossDown': SND.play('boom'); SND.music('song'); bossTalk('bossOut'); break;
       case 'armWind': SND.play('flash'); break;
       case 'wheelStop': SND.play(e.slot === 'jackpot' ? 'chest' : 'bounce'); break;
-      case 'waitStart': tip(`站在房間裡等${WHO_NAME[exitWho()[0]]}開門，撐住！`, 2.6, true); break;
+      case 'waitStart': tip(`站在${S.flat ? '圓圈' : '房間'}裡等${WHO_NAME[exitWho()[0]]}開門，撐住！`, 2.6, true); break;
       case 'heroIn': SND.play('poof'); if (!e.quiet && !S.heroSeen) { S.heroSeen = true; tip('老闆來幫忙了！等一下會變身', 2.4); } break;
       case 'heroTf': SND.play('transform'); HERO.act('zhang', 'handsup'); tip('老闆變身！打怪超人登場（20 秒）', 2.2); break;
       case 'heroBack': SND.play('poof'); tip('變回老闆，休息 20 秒再變身', 2); break;
@@ -663,6 +611,7 @@ function loop(now) { requestAnimationFrame(loop); frame(now); }
 function frame(now) {
   const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = Math.max(last, now); T += dt;
   if (!S || !HERO.isReady()) return;
+  if (window.__mini || mode === 'ending') return;   // 小遊戲、結尾有自己的畫面：主場景停著，不搶角色動作
   S.camDy = story ? view.h * 0.14 : 0;
   if (mode === 'op') stepOP(dt);
   else if (story) CORE.updCam(S, Math.min(1, dt * 5));
@@ -704,7 +653,7 @@ function frame(now) {
   if (!story && S.wk) HERO.update('mtp', dt, T, { speed: S.wk.moving / 120, face: S.wk.face, front: S.wk.moving < 5, climb: !!S.wk.climbing, keepFront: true });
   if (!story && S.nurse) HERO.update(S.nurse.ph === 'heal' ? 'tuN' : 'tu', dt, T, { speed: S.nurse.moving / 120, face: S.nurse.face, front: S.nurse.moving < 5, climb: !!S.nurse.climbing, keepFront: true });
   const h = S.helper;
-  if (h && !story) HERO.update(h.ph === 'fight' ? 'needle' : 'zhang', dt, T, { speed: h.ph === 'calm' ? h.moving / 120 : 0, face: h.face, front: h.ph !== 'calm' || h.moving < 5, climb: !!h.climbing, keepFront: true });
+  if (h && !story) HERO.update(h.ph === 'fight' ? 'needle' : 'zhang', dt, T, { speed: h.ph === 'calm' ? h.moving / 120 : 0, fly: h.ph === 'fight', face: h.face, front: h.ph !== 'calm' || h.moving < 5, climb: !!h.climbing, keepFront: true });
   R.draw(S, { t: T, dt, hudBottom: $('hud').getBoundingClientRect().bottom, joy: mode === 'play' && joy.on ? toUi(joy) : null, npcs: vis, story: story || mode !== 'play' });
   if (S && !['title', 'select', 'loading', 'op', 'enter'].includes(mode)) hud();
   if (mode === 'play' && S.t - lastRunSave >= 5) saveRun();

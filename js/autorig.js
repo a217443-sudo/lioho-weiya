@@ -99,6 +99,7 @@ export function rigGeometry(geoIn, J = JOINTS_WORKER, opts = {}) {
   bones.forEach((b, i) => { b.position.copy(pivot[i]); if (parent[i] >= 0) { b.position.sub(pivot[parent[i]]); bones[parent[i]].add(b); } });
   const ramp = new THREE.DataTexture(new Uint8Array([120, 120, 120, 255, 190, 190, 190, 255, 255, 255, 255, 255]), 3, 1); ramp.minFilter = ramp.magFilter = THREE.NearestFilter; ramp.needsUpdate = true;
   const mat = opts.soft && opts.map ? new THREE.MeshLambertMaterial({ map: opts.map }) : opts.map ? new THREE.MeshToonMaterial({ map: opts.map, gradientMap: ramp }) : new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: ramp });   // soft：真人感的角色用柔和打光，不用卡通三階色
+  mat.side = THREE.DoubleSide;   // 剪開手臂和身體的縫裡看到同色布料，不是黑色描邊外殼
   const mesh = new THREE.SkinnedMesh(geo, mat); mesh.frustumCulled = false;
   // 描邊：往外推一圈、只畫背面的深色殼，跟其他角色的卡通風格一致
   const olMat = new THREE.MeshBasicMaterial({ color: opts.soft ? 0x3a2c28 : 0x1c140f, side: THREE.BackSide, polygonOffset: true, polygonOffsetFactor: 12, polygonOffsetUnits: 12 });

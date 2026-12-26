@@ -50,7 +50,35 @@ const CSS = `
 @keyframes chwin{from{transform:translateY(0)}to{transform:translateY(-12px) rotate(3deg)}}
 #chal .fxp{position:absolute;pointer-events:none;z-index:5}
 #chal .ft{position:absolute;pointer-events:none;z-index:6;font-weight:700;font-size:22px;text-shadow:0 2px 4px #000,0 0 8px rgba(0,0,0,.6);white-space:nowrap}
+#chal .mcv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#chal .mload{font-size:26px;color:#ffd24a}
+#chal .mcard{zoom:var(--mz,1);position:relative;z-index:2;width:min(92vw,540px);max-height:calc(94vh / var(--mz,1));overflow:auto;scrollbar-width:none;box-sizing:border-box;padding:20px 24px 22px;text-align:center;border-radius:22px;background:linear-gradient(rgba(92,18,20,.94),rgba(38,7,11,.95));border:4px solid #e8b13c;box-shadow:inset 0 0 0 3px rgba(60,8,10,.9),inset 0 0 0 4px rgba(255,226,150,.4),0 18px 60px rgba(0,0,0,.65);animation:mpop .32s cubic-bezier(.2,1.5,.5,1) both}
+@keyframes mpop{from{transform:scale(.7);opacity:0}}
+#chal .mcard h2{font-size:min(10vw,44px);line-height:1.15;margin:4px 0 10px;letter-spacing:.04em;background:linear-gradient(#fff6c8,#ffd24a 50%,#f39a1c);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 3px 0 #4a0d0c)}
+#chal .mcard ul{list-style:none;margin:0 0 10px;padding:0;text-align:left}
+#chal .mcard li{display:flex;align-items:center;gap:14px;padding:7px 12px;margin:7px 0;background:rgba(20,3,6,.42);border-radius:12px;font-size:20px;line-height:1.35}
+#chal .mcard li img{width:46px;height:46px;object-fit:contain;flex:none}
+#chal .mcard li b{color:#ffd24a;font-size:1.1em}
+#chal .mcard .ctl{font-size:18px;color:#ffe3ae;margin:10px 0 6px}
+#chal .mcard button{white-space:nowrap;background:linear-gradient(#ffe98f,#ffc12e 55%,#f29b16);border:3px solid #7a2a0c;box-shadow:0 5px 0 #7a2a0c,0 10px 18px rgba(0,0,0,.4)}
+#chal .mcard button:active{transform:translateY(4px);box-shadow:0 1px 0 #7a2a0c}
+#chal .mcard button.sub{background:linear-gradient(#fff8e6,#ead7b0);font-size:21px;padding:10px 16px}
+#chal .mrow{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:12px}
+#chal .mres{align-self:flex-end;margin-bottom:max(3vh,14px);padding:14px 22px 16px}
+#chal .mres h2{margin-bottom:2px}
+#chal .stars{font-size:52px;line-height:1;letter-spacing:8px}
+#chal .stars i{font-style:normal;display:inline-block;color:rgba(255,255,255,.14)}
+#chal .stars i.on{color:#ffd24a;text-shadow:0 0 18px rgba(255,190,60,.9),0 3px 0 #8a4a08;animation:star .5s cubic-bezier(.2,1.7,.5,1) both}
+@keyframes star{from{transform:scale(3) rotate(-60deg);opacity:0}}
+#chal .mst{display:flex;gap:8px;margin-top:8px}
+#chal .mst div{flex:1;background:rgba(20,3,6,.45);border-radius:12px;padding:6px 4px}
+#chal .mst small{display:block;font-size:15px;color:#ffdca0}
+#chal .mst b{font-size:23px;color:#fff}
+@media (max-height:560px){#chal .mcard{padding:8px 18px 10px}#chal .mcard .ctag{font-size:14px;margin:0}#chal .mcard h2{font-size:28px;margin:0 0 4px}#chal .mcard p{font-size:16px}#chal .mcard .ctl{font-size:15px;margin:3px 0}#chal .mcard .big{font-size:25px;padding:7px 34px}#chal .mcard button{font-size:21px;padding:7px 20px}#chal .mrow{margin-top:5px}#chal .mst b{font-size:18px}#chal .mst small{font-size:13px}#chal .mcard li{margin:4px 0;padding:4px 10px;font-size:17px}#chal .mcard li img{width:34px;height:34px}#chal .stars{font-size:36px}}
+#chal .cb{width:min(94vw,680px)}
 `;
+const TOUCH = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches) || navigator.maxTouchPoints > 1;   // 手機、平板：提示改說按鈕，不說空白鍵
+const KEY = TOUCH ? '按下面按鈕' : '按空白鍵';
 let ov = null;
 function overlay() {
   if (ov) return ov;
@@ -60,7 +88,7 @@ function overlay() {
 }
 const el = (tag, html = '', cls = '') => { const e = document.createElement(tag); if (html) e.innerHTML = html; if (cls) e.className = cls; return e; };
 const rnd = (a, b) => a + Math.random() * (b - a);
-const AP = (n) => 'art/ch/' + n + '.webp?v=1';   // 挑戰用的圖片（場景背景、素材、角色）
+const AP = (n) => 'art/ch/' + n + '.webp?v=3';   // 挑戰用的圖片（場景背景、素材、角色）
 const IMG = (n, css = '') => '<img src="' + AP(n) + '" style="' + css + '" draggable="false">';
 
 // ---------- 特效：粒子、飄字、晃動、彩帶（用 Web Animations，跑完自動移除）----------
@@ -117,112 +145,22 @@ function confetti(host) {
   }
 }
 
-// ---------- 音效：每個挑戰自己的合成音效（不用音檔）----------
-let AC = null, MG = null;
-function ac() {
-  if (!AC) { try { const C = window.AudioContext || window.webkitAudioContext; AC = new C(); MG = AC.createGain(); MG.gain.value = 0.7; MG.connect(AC.destination); } catch (e) { AC = null; } }
-  if (AC && AC.state === 'suspended') AC.resume(); return AC;
-}
-const muted = () => { try { return !!(window.SND && window.SND.muted && window.SND.muted()); } catch (e) { return false; } };
-function tone(type, f, t, dur, vol, f2) {
-  if (muted()) return; const c = ac(); if (!c) return; const T = c.currentTime + t, o = c.createOscillator(), g = c.createGain();
-  o.type = type; o.frequency.setValueAtTime(f, T); if (f2) o.frequency.exponentialRampToValueAtTime(f2, T + dur);
-  g.gain.setValueAtTime(0.0001, T); g.gain.exponentialRampToValueAtTime(vol, T + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, T + dur);
-  o.connect(g); g.connect(MG); o.start(T); o.stop(T + dur + 0.05);
-}
-let NB = null;
-function noise(t, dur, vol, type, f, f2) {
-  if (muted()) return; const c = ac(); if (!c) return;
-  if (!NB) { NB = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = NB.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
-  const T = c.currentTime + t, s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain();
-  s.buffer = NB; s.loop = true; fl.type = type; fl.frequency.setValueAtTime(f, T); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, T + dur);
-  g.gain.setValueAtTime(0.0001, T); g.gain.exponentialRampToValueAtTime(vol, T + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, T + dur);
-  s.connect(fl); fl.connect(g); g.connect(MG); s.start(T, Math.random()); s.stop(T + dur + 0.05);
-}
-const S = {
-  paper() { noise(0, 0.09, 0.14, 'bandpass', 3000); tone('triangle', 660, 0, 0.09, 0.07, 990); },
-  splash() { noise(0, 0.3, 0.22, 'lowpass', 900, 300); tone('sawtooth', 180, 0, 0.22, 0.08, 80); },
-  thud() { tone('sine', 140, 0, 0.12, 0.22, 60); },
-  coin() { tone('square', 1319, 0, 0.06, 0.05); tone('square', 1976, 0.05, 0.14, 0.05); },
-  coinBig() { [1047, 1319, 1568, 2093].forEach((f, i) => tone('square', f, i * 0.06, 0.14, 0.05)); },
-  whoosh() { noise(0, 0.16, 0.1, 'bandpass', 800, 2400); },
-  crash() { noise(0, 0.38, 0.3, 'lowpass', 1200, 200); tone('sawtooth', 110, 0, 0.3, 0.15, 40); },
-  win() { [660, 880, 1320].forEach((f, i) => tone('triangle', f, i * 0.07, 0.16, 0.09)); },
-  lose() { tone('sawtooth', 300, 0, 0.35, 0.1, 120); },
-  reveal() { tone('square', 520, 0, 0.05, 0.05); },
-  ball() { tone('sine', 900, 0, 0.06, 0.14, 500); tone('triangle', 1568, 0.08, 0.45, 0.08); tone('triangle', 2093, 0.1, 0.35, 0.05); },
-  stamp() { tone('sine', 200, 0, 0.1, 0.25, 90); noise(0, 0.05, 0.1, 'bandpass', 1500); },
-  buzz() { tone('square', 130, 0, 0.25, 0.1); },
-  fanfare() { [523, 659, 784, 1047].forEach((f, i) => tone('triangle', f, i * 0.11, 0.3, 0.1)); [523, 659, 784].forEach((f) => tone('sine', f, 0.5, 0.7, 0.06)); },
-  sad() { [392, 349, 311, 262].forEach((f, i) => tone('triangle', f, i * 0.18, 0.4, 0.09)); },
-  glassUp() { tone('sine', 2400, 0, 0.2, 0.04, 2800); },
-  clink() { tone('sine', 3136, 0, 0.5, 0.07); tone('sine', 4186, 0.01, 0.4, 0.05); },
-  munch() { noise(0, 0.06, 0.12, 'bandpass', 1800); noise(0.12, 0.06, 0.12, 'bandpass', 1500); },
-  tick() { tone('square', 880, 0, 0.05, 0.05); },
-};
-function engineStart() {   // 賽車引擎聲：低頻鋸齒波，速度越快音越高
-  const c = ac(); if (!c || muted()) return { set() {}, stop() {} };
-  const o = c.createOscillator(), g = c.createGain(); o.type = 'sawtooth'; o.frequency.value = 60; g.gain.value = 0.035; o.connect(g); g.connect(MG); o.start();
-  return { set(sp) { try { o.frequency.setTargetAtTime(52 + sp * 45, c.currentTime, 0.1); } catch (e) {} }, stop() { try { o.stop(); } catch (e) {} } };
-}
+import { MINI } from './games.js?v=9';
+import { createStage, preload, HERO } from './mini.js?v=4';
+import { S, tone, noise, ac, muted, engineStart } from './msfx.js?v=1';
 // 依目前挑戰把共用的音效名稱（gem、dead、tap…）換成該挑戰專屬的聲音
 let CTX = '';
 const MAP = {
-  doc: { gem: S.paper, dead: S.splash, tap: S.thud },
-  race: { tap: S.whoosh, dead: S.crash },
-  packet: { gem: S.coin, big: S.coinBig, tap: S.tick },
-  rps: { gem: S.win, tap: S.lose },
   bingo: { pick: S.ball, gem: S.stamp, dead: S.buzz },
-  toast: { tap: S.glassUp, gem: S.clink, dead: S.splash, pick: S.munch },
   result: { clear: S.fanfare, dead: S.sad },
 };
 const SND = () => ({ play(n) { const f = (MAP[CTX] || {})[n]; if (f) f(); else if (window.SND) window.SND.play(n); } });
 
 
-// ---------- 五項挑戰：每個回傳 { start(area, hud, end) }，end(true/false) 結束 ----------
+// ---------- 挑戰清單：mini＝全螢幕版（games.js）；其他三個是沒排進關卡的備用挑戰 ----------
 const GAMES = [
-  { title: '搶紅包！', sfx: 'packet', bgm: 'play', bg: 'bg-banquet', ch: 'c-rabbit', rule: '紅包雨來了！10 秒內點到 18 個紅包。', goal: 18,
-    run(area, hud, end) {
-      let n = 0, left = 10, alive = true, lastC = 99; const goal = this.goal;
-      area.insertAdjacentHTML('afterbegin', IMG('c-rabbit', 'position:absolute;left:50%;top:-4px;height:92px;transform:translateX(-50%);opacity:.95'));
-      const upd = () => { hud.innerHTML = `<span>紅包 ${n}/${goal}</span><span>${Math.ceil(left)} 秒</span>`; }; upd();
-      const spawn = () => {
-        if (!alive) return;
-        const r0 = Math.random(), nm = r0 < 0.1 ? 's-env-big' : r0 < 0.4 ? 's-env-gold' : 's-env-red'; const e = el('div', IMG(nm, 'width:100%;height:100%;object-fit:contain'), 'env'); if (nm === 's-env-big') { e.style.width = '70px'; e.style.height = '70px'; } e.style.left = rnd(4, area.clientWidth - 74) + 'px'; e.style.top = '-80px';
-        e.style.transition = `top ${rnd(1.6, 2.4)}s linear`; area.appendChild(e);
-        requestAnimationFrame(() => requestAnimationFrame(() => { e.style.top = area.clientHeight + 'px'; }));
-        const hit = (ev) => { ev.preventDefault(); if (!e.parentNode) return; const rc = area.getBoundingClientRect(), er = e.getBoundingClientRect(), cx = er.left - rc.left + er.width / 2, cy = er.top - rc.top + er.height / 2; const big = nm === 's-env-big'; fxCoins(area, cx, cy, big ? 12 : 6); floatText(area, cx, cy - 16, big ? '+2' : '+1', '#ffd24a'); n += big ? 2 : 1; SND().play(big ? 'big' : 'gem'); e.remove(); upd(); };
-        e.addEventListener('pointerdown', hit); setTimeout(() => e.remove(), 2600);
-      };
-      const t1 = setInterval(spawn, 330);
-      const t2 = setInterval(() => { left -= 0.1; const cc = Math.ceil(left); if (cc <= 3 && cc >= 1 && cc !== lastC) { lastC = cc; SND().play('tap'); } if (left <= 0) { stop(); end(n >= goal, `搶到 ${n} 個`); } else upd(); }, 100);
-      const stop = () => { alive = false; clearInterval(t1); clearInterval(t2); };
-      return stop;
-    } },
-  { title: '猜拳大賽', sfx: 'rps', bgm: 'play', bg: 'bg-stage', ch: 'c-worker', rule: (hard) => `尾牙划拳大賽！跟同事猜拳，對方出拳後，要趕快按下「會贏的拳」（剪刀贏布、布贏石頭、石頭贏剪刀）。10 局贏 ${hard ? 9 : 8} 局以上過關，越後面越快。`, goal: 8,
-    run(area, hud, end, hard) {
-      const G = ['s-hand-rock', 's-hand-scissors', 's-hand-paper'], NEED = hard ? 9 : 8, ROUNDS = 10;
-      const WIN = [2, 0, 1];   // WIN[對方出的拳] = 會贏它的拳（✊→🖐️、✌️→✊、🖐️→✌️）
-      let round = 0, wins = 0, opp = 0, t = 0, lim = 1.6, locked = true, stopped = false, iv = 0;
-      area.innerHTML = '<div style="position:absolute;left:0;right:0;top:4%;font-size:20px;color:#ffd24a">同事出…</div>' + IMG('c-worker', 'position:absolute;left:3%;top:6%;height:112px') + '<div id="opp" style="position:absolute;left:0;right:0;top:14%;text-align:center">' + IMG('s-qmark', 'height:120px') + '</div><div class="pop" id="pop" style="top:62%"></div><div style="position:absolute;left:8%;right:8%;bottom:6%"><div class="meter" style="height:16px"><i id="tm"></i></div></div>';
-      const oppEl = area.querySelector('#opp'), pop = area.querySelector('#pop'), tm = area.querySelector('#tm');
-      const row = el('div', '', ''); row.style.cssText = 'display:flex;justify-content:center;gap:12px;margin-top:4px';
-      G.forEach((g, i) => { const b = el('button', IMG(g, 'height:58px;vertical-align:middle'), ''); b.style.padding = '6px 18px'; b.addEventListener('pointerdown', (e) => { e.preventDefault(); pick(i); }); row.append(b); });
-      area.parentNode.appendChild(row);
-      const upd = () => { hud.innerHTML = `<span>贏 ${wins}/${NEED}</span><span>第 ${Math.min(round + 1, ROUNDS)}/${ROUNDS} 局</span>`; }; upd();
-      const stop = () => { stopped = true; clearInterval(iv); row.remove(); };
-      const finish = () => { stop(); end(wins >= NEED, wins >= NEED ? `${wins} 局全靠反應，猜拳王！` : `只贏了 ${wins} 局，要 ${NEED} 局`); };
-      const nextRound = () => {
-        if (stopped) return; if (round >= ROUNDS || wins >= NEED || (ROUNDS - round) < (NEED - wins)) return finish();
-        opp = Math.floor(Math.random() * 3); oppEl.innerHTML = IMG('s-qmark', 'height:120px'); pop.textContent = ''; locked = true;
-        setTimeout(() => { if (stopped) return; oppEl.innerHTML = IMG(G[opp], 'height:120px'); lim = Math.max(hard ? 0.7 : 0.9, (hard ? 1.3 : 1.6) - 0.09 * round); t = lim; locked = false; }, 350 + Math.random() * 350);
-      };
-      const result = (ok, msg) => { locked = true; { const oc = oppEl.getBoundingClientRect(), ar = area.getBoundingClientRect(); if (ok) fxStars(area, oc.left - ar.left + oc.width / 2, oc.top - ar.top + 60, '#ffd24a', 10); else shake(area); } if (ok) { wins++; SND().play('gem'); } else SND().play('tap'); pop.textContent = msg; round++; upd(); setTimeout(nextRound, 650); };
-      const pick = (i) => { if (locked || stopped) return; result(i === WIN[opp], i === WIN[opp] ? '贏了！' : '輸了…'); };
-      iv = setInterval(() => { if (stopped) return; if (!locked) { t -= 0.05; tm.style.width = Math.max(0, t / lim * 100) + '%'; if (t <= 0) result(false, '太慢了！'); } }, 50);
-      setTimeout(nextRound, 400);
-      return stop;
-    } },
+  { mini: MINI.env },
+  { mini: MINI.rps },
   { title: '老闆說幾句話就好', bg: 'bg-meeting', ch: 'c-boss', rule: '老闆講話…很長。一直點「鼓掌」撐住精神，別睡著！撐 20 秒就過關。', goal: 20,
     run(area, hud, end) {
       let sp = 100, t = 0; const lines = ['各位同仁，老闆說幾句話就好…', '今年公司辛苦大家了…', '明年訂單會更好…', '我再補充一點…', '最後說一句…', '真的最後一句…', '感謝各位，我說完了！'];
@@ -332,7 +270,7 @@ const GAMES = [
       slots.forEach((sl, k) => { seq[sl] = need[k]; }); let pi = 0; for (let i = 0; i < total; i++) if (!seq[i]) seq[i] = pool[pi++ % pool.length];
       const called = new Set(), marked = new Set([12]); let idx = 0, lock = 0, stopped = false, timer = 0;
       const AH = area.clientHeight, CELL = Math.max(24, Math.min(46, Math.floor((AH - 116) / 5) - 5));   // 卡片依區域高度縮小，留空間給主持人
-      area.innerHTML = '<div id="host" style="flex:none;height:92px;width:100%;text-align:center;padding-top:2px"><div style="font-size:14px;opacity:.85">🎤 主持人念號碼</div><div id="ball" style="display:inline-block;width:76px;height:76px;line-height:76px;text-align:center;background:url(art/ch/s-ball.webp?v=1) center/contain no-repeat;color:#7a1410;font-size:22px;font-weight:700;transition:transform .15s">準備…</div><div id="hist" style="font-size:13px;opacity:.85;min-height:18px"></div></div><div id="grid" style="flex:none;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;width:min(92%,300px);margin-top:2px"></div>';
+      area.innerHTML = '<div id="host" style="flex:none;height:98px;width:100%;text-align:center;padding-top:2px"><div style="font-size:14px;opacity:.85">🎤 主持人念號碼</div><div id="ball" style="display:inline-block;width:54px;height:54px;line-height:54px;text-align:center;background:url(art/ch/s-ball.webp?v=1) center/contain no-repeat;color:#7a1410;font-size:16px;white-space:nowrap;font-weight:700;transition:transform .15s">準備…</div><div id="hist" style="font-size:13px;opacity:.85;min-height:18px"></div></div><div id="grid" style="flex:none;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;width:min(92%,300px);margin-top:2px"></div>';
       area.style.display = 'flex'; area.style.flexDirection = 'column'; area.style.alignItems = 'center';
       area.insertAdjacentHTML('afterbegin', IMG('c-rabbit', 'position:absolute;left:3%;top:2px;height:86px'));
       const grid = area.querySelector('#grid'), ball = area.querySelector('#ball'), hist = area.querySelector('#hist'); const cells = [];
@@ -363,177 +301,9 @@ const GAMES = [
       setTimeout(() => { if (!stopped) { callNext(); timer = setInterval(callNext, EVERY * 1000); } }, 900);
       return stop;
     } },
-  { title: '逐桌敬酒', sfx: 'toast', bgm: 'title', bg: 'bg-banquet', ch: 'c-worker',
-    rule: (hard) => `在宴會廳裡走動，一桌一桌去敬酒！用鍵盤 ↑↓←→（或 WASD；手機用手指拖曳）走到桌子旁，按「空白鍵」舉杯，圓圈縮到桌子大小時再按一次空白鍵「碰杯」。共 ${hard ? 10 : 8} 桌（老闆桌要連敬兩杯）。喝太多會醉、走路會歪，記得去小菜台吃菜解酒。${hard ? 70 : 80} 秒內敬完、沒醉倒就過關。`, goal: 8,
-    run(area, hud, end, hard) {
-      const N = hard ? 10 : 8, LIMIT = hard ? 70 : 80, ADD = hard ? 18 : 16, EAT = hard ? 30 : 35, EATS = hard ? 4 : 5;
-      const POS = hard ? [[.5, .115, 'boss'], [.2, .25], [.8, .25], [.5, .24], [.2, .47], [.8, .47], [.5, .42], [.2, .69], [.8, .69], [.5, .60]]
-                       : [[.5, .115, 'boss'], [.2, .27], [.8, .27], [.2, .49], [.8, .49], [.2, .71], [.8, .71], [.5, .42]];
-      area.innerHTML = ''; const cv = document.createElement('canvas'); cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;touch-action:none'; area.appendChild(cv);
-      const W = area.clientWidth, H = area.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext('2d'); g.scale(dpr, dpr);
-      const I = {}; for (const n of ['s-table', 's-table-boss', 's-snack', 'c-worker']) { const im = new Image(); im.src = AP(n); I[n] = im; } const carpet = new Image(); carpet.src = AP('t-carpet'); let carpetPat = null;
-      const ok = (im) => im && im.complete && im.naturalWidth;
-      const R = Math.max(18, Math.min(24, W * 0.065)); const tables = POS.slice(0, N).map(([x, y, k]) => ({ x: x * W, y: y * H, boss: k === 'boss', need: k === 'boss' ? 2 : 1, done: false, mood: '🙂' }));
-      const snack = { x: W * 0.5, y: H * 0.9, left: EATS };
-      const P = { x: W * 0.5, y: H * 0.8, vx: 0, vy: 0, face: 1 }; const keys = {}; let ptr = null, drunk = 0, t = LIMIT, stopped = false, raf = 0, last = performance.now(), msg = '', msgT = 0, toast = null, eatT = 0, lock = 0, spill = 0; let sway = 0;
-      const say = (m) => { msg = m; msgT = 1.1; };
-      const near = () => { let best = null, bd = 1e9; for (const tb of tables) { if (tb.done) continue; const d = Math.hypot(P.x - tb.x, P.y - tb.y); if (d < R + 30 && d < bd) { best = tb; bd = d; } } return best; };
-      const nearSnack = () => Math.hypot(P.x - snack.x, P.y - snack.y) < 50 && snack.left > 0;
-      const act = () => {
-        if (stopped || eatT > 0 || performance.now() < lock) return;
-        if (toast) {   // 第二次按：碰杯，看圓圈縮到哪
-          const p = (performance.now() - toast.t0) / toast.dur, r = 2.6 - 1.7 * p;   // 圓圈半徑（相對桌子半徑）：2.6 → 0.9
-          const lo = hard ? 1.0 : 0.95, hi = hard ? 1.3 : 1.45;
-          if (r >= lo && r <= hi) { toast.tb.need--; drunk += ADD; SND().play('gem'); fxStars(area, toast.tb.x, toast.tb.y, '#ffe27a', 10); floatText(area, toast.tb.x, toast.tb.y - 26, toast.tb.need > 0 ? '再一杯！' : '乾！', '#fff'); say(toast.tb.need > 0 ? '再來一杯！' : ['乾！', '乾杯！', '海豐萬歲！', '尾牙快樂！'][Math.floor(Math.random() * 4)]); if (toast.tb.need <= 0) { toast.tb.done = true; toast.tb.mood = '🍻'; } }
-          else { drunk += 6; spill = 0.6; SND().play('dead'); fxSplash(area, toast.tb.x, toast.tb.y); say('灑出來了！'); lock = performance.now() + 500; }
-          toast = null; return;
-        }
-        const tb = near(); if (tb) { toast = { tb, t0: performance.now(), dur: hard ? 800 : 950 }; SND().play('tap'); return; }
-        if (nearSnack()) { eatT = 1.2; snack.left--; SND().play('pick'); floatText(area, P.x, P.y - 34, '吃菜！', '#9ad17a'); say('吃口菜解解酒'); return; }
-      };
-      const onKey = (e) => { const k = e.key; if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd', 'W', 'A', 'S', 'D', ' ', 'Enter'].includes(k)) { e.preventDefault(); if (e.type === 'keydown') { if (k === ' ' || k === 'Enter') { if (!e.repeat) act(); } else keys[k.toLowerCase()] = true; } else keys[k.toLowerCase()] = false; } };
-      window.addEventListener('keydown', onKey); window.addEventListener('keyup', onKey);
-      const pm = (e) => { const r = cv.getBoundingClientRect(); ptr = { x: e.clientX - r.left, y: e.clientY - r.top }; };
-      cv.addEventListener('pointerdown', (e) => { pm(e); cv.setPointerCapture && cv.setPointerCapture(e.pointerId); }); cv.addEventListener('pointermove', (e) => { if (ptr) pm(e); }); const pu = () => { ptr = null; }; cv.addEventListener('pointerup', pu); cv.addEventListener('pointercancel', pu);
-      const btn = el('button', '🥂 舉杯／碰杯', 'big'); btn.style.fontSize = '24px'; btn.style.padding = '8px 22px'; area.parentNode.appendChild(btn);
-      btn.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); act(); });
-      window.__toastDbg = { P, tables, snack, act, get drunk() { return drunk; }, keys, get toast() { return toast; }, near, nearSnack };   // 測試用
-      const stop = () => { stopped = true; cancelAnimationFrame(raf); window.removeEventListener('keydown', onKey); window.removeEventListener('keyup', onKey); btn.remove(); area.style.filter = ''; };
-      const fin = (ok, m) => { stop(); end(ok, m); };
-      const frame = (nowMs) => {
-        if (stopped) return; const dt = Math.min(0.1, (nowMs - last) / 1000); last = nowMs; t -= dt; drunk = Math.max(0, drunk - 0.8 * dt); msgT = Math.max(0, msgT - dt); spill = Math.max(0, spill - dt); sway += dt;
-        if (eatT > 0) { eatT -= dt; if (eatT <= 0) drunk = Math.max(0, drunk - EAT); }
-        // 移動（醉了會歪）
-        let dx = (keys.arrowright || keys.d ? 1 : 0) - (keys.arrowleft || keys.a ? 1 : 0), dy = (keys.arrowdown || keys.s ? 1 : 0) - (keys.arrowup || keys.w ? 1 : 0);
-        if (ptr) { const ex = ptr.x - P.x, ey = ptr.y - P.y, d = Math.hypot(ex, ey); if (d > 10) { dx = ex / d; dy = ey / d; } }
-        const lockMove = toast || eatT > 0; const m = Math.hypot(dx, dy); if (m > 0) { dx /= m; dy /= m; }
-        const wob = Math.min(1, drunk / 100); dx += Math.sin(sway * 2.7) * wob * 0.9 * (m > 0 ? 1 : 0.3); dy += Math.cos(sway * 2.1) * wob * 0.9 * (m > 0 ? 1 : 0.3);
-        const sp = lockMove ? 0 : (m > 0 ? 130 : 25 * wob); P.x += dx * sp * dt; P.y += dy * sp * dt; if (dx) P.face = dx > 0 ? 1 : -1;
-        P.x = Math.max(14, Math.min(W - 14, P.x)); P.y = Math.max(14, Math.min(H - 14, P.y));
-        for (const tb of tables) { const d = Math.hypot(P.x - tb.x, P.y - tb.y); if (d < R + 10) { P.x = tb.x + (P.x - tb.x) / d * (R + 10); P.y = tb.y + (P.y - tb.y) / d * (R + 10); } }   // 不能穿過桌子
-        if (toast && performance.now() - toast.t0 > toast.dur * 1.25) { drunk += 6; spill = 0.6; SND().play('dead'); fxSplash(area, toast.tb.x, toast.tb.y); say('慢了，酒灑了！'); toast = null; lock = performance.now() + 400; }
-        // 畫面
-        g.clearRect(0, 0, W, H); if (!carpetPat && ok(carpet)) carpetPat = g.createPattern(carpet, 'repeat'); g.fillStyle = carpetPat || '#5a1414'; g.fillRect(0, 0, W, H); g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(0, 0, W, H);
-        g.fillStyle = '#7a1d18'; g.fillRect(W * 0.5 - 30, 0, 60, 8);
-        for (const tb of tables) {
-          const im = I[tb.boss ? 's-table-boss' : 's-table'], sz = (R + 18) * 2;
-          if (ok(im)) { g.globalAlpha = tb.done ? 0.6 : 1; g.drawImage(im, tb.x - sz / 2, tb.y - sz / 2, sz, sz * im.naturalHeight / im.naturalWidth); g.globalAlpha = 1; }
-          else { g.fillStyle = '#fff7e6'; g.beginPath(); g.arc(tb.x, tb.y, R, 0, 6.29); g.fill(); }
-          if (tb.done) { g.fillStyle = '#43a047'; g.beginPath(); g.arc(tb.x, tb.y, 11, 0, 6.29); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.moveTo(tb.x - 5, tb.y); g.lineTo(tb.x - 1, tb.y + 5); g.lineTo(tb.x + 6, tb.y - 5); g.stroke(); }
-          if (tb.boss && !tb.done) { g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 12px system-ui'; g.fillStyle = '#ffd24a'; g.fillText('老闆桌 ×' + tb.need, tb.x, tb.y - R - 16); }
-        }
-        { const si = I['s-snack']; if (ok(si)) { const sw = 104, shh = sw * si.naturalHeight / si.naturalWidth; g.globalAlpha = snack.left > 0 ? 1 : 0.45; g.drawImage(si, snack.x - sw / 2, snack.y - shh / 2, sw, shh); g.globalAlpha = 1; } else { g.fillStyle = '#9a6a2a'; g.fillRect(snack.x - 42, snack.y - 16, 84, 32); } g.font = '700 12px system-ui'; g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(snack.left > 0 ? '小菜台 ×' + snack.left : '（吃光了）', snack.x, snack.y + 28); }
-        if (toast) { const p = (performance.now() - toast.t0) / toast.dur, r = (2.6 - 1.7 * p) * R, lo = (hard ? 1.0 : 0.95) * R, hi = (hard ? 1.3 : 1.45) * R; g.lineWidth = 3; g.strokeStyle = 'rgba(125,255,200,.7)'; g.beginPath(); g.arc(toast.tb.x, toast.tb.y, hi, 0, 6.29); g.stroke(); g.beginPath(); g.arc(toast.tb.x, toast.tb.y, lo, 0, 6.29); g.stroke(); g.lineWidth = 5; g.strokeStyle = r >= lo && r <= hi ? '#7dffc8' : '#ffd24a'; g.beginPath(); g.arc(toast.tb.x, toast.tb.y, Math.max(2, r), 0, 6.29); g.stroke(); }
-        g.font = '30px system-ui'; g.save(); g.translate(P.x, P.y + 20); g.rotate(Math.sin(sway * 3) * wob * 0.35); g.scale(P.face, 1); const wk = I['c-worker']; if (ok(wk)) { const hh = 56, ww = hh * wk.naturalWidth / wk.naturalHeight; g.drawImage(wk, -ww / 2, -hh, ww, hh); } else g.fillText('🧑‍🔧', 0, -14); g.restore(); if (toast || eatT > 0) { g.font = '20px system-ui'; g.fillText(eatT > 0 ? '🍚' : '🥂', P.x + 16, P.y - 18); }
-        // 提示
-        g.font = '700 14px system-ui'; g.fillStyle = '#fff'; const nt = near(); if (!toast && eatT <= 0) { if (nt) g.fillText(nt.boss ? '按空白鍵：向老闆舉杯' : '按空白鍵：舉杯', P.x, P.y - 24); else if (nearSnack()) g.fillText('按空白鍵：吃菜解酒', P.x, P.y - 24); } else if (toast) g.fillText('圓圈縮到綠圈裡，再按空白鍵碰杯！', W / 2, H * 0.17 + 20);
-        if (msgT > 0) { g.font = '700 22px system-ui'; g.fillStyle = spill > 0 ? '#ff8a80' : '#ffd24a'; g.fillText(msg, W / 2, H * 0.36 + 10); }
-        // 醉意條
-        g.fillStyle = '#2a0708'; g.fillRect(W * 0.08, H - 14, W * 0.84, 8); g.fillStyle = drunk < 50 ? '#7dffc8' : drunk < 80 ? '#ffd24a' : '#ff5a4a'; g.fillRect(W * 0.08, H - 14, W * 0.84 * Math.min(1, drunk / 100), 8); g.font = '12px system-ui'; g.fillStyle = '#fff'; g.textAlign = 'left'; g.fillText('醉意 🥴', W * 0.08, H - 20);
-        area.style.filter = drunk > 45 ? `blur(${((drunk - 45) / 28).toFixed(1)}px)` : '';
-        const doneN = tables.filter((x) => x.done).length; hud.innerHTML = `<span>已敬 ${doneN}/${N} 桌</span><span>剩 ${Math.max(0, Math.ceil(t))} 秒</span>`;
-        if (drunk >= 100) return fin(false, '醉倒了…被抬去休息室');
-        if (doneN >= N) return fin(true, `${N} 桌全部敬完，還站得穩！`);
-        if (t <= 0) return fin(false, `時間到，還有 ${N - doneN} 桌沒敬到…`);
-        raf = requestAnimationFrame(frame);
-      };
-      raf = requestAnimationFrame(frame);
-      return stop;
-    } },
-  { title: '老闆開會接公文', sfx: 'doc', bgm: 'title', bg: 'bg-meeting', ch: 'c-boss', rule: (hard) => `老闆在開會，公文一份一份丟過來！左右拖曳（或鍵盤 ← →）移動「公文籃」去接住公文，接 ${hard ? 18 : 15} 份過關。只要接「公文」，千萬別接到咖啡！漏接公文或接到咖啡累計 ${hard ? 5 : 6} 次就失敗。`, goal: 15,
-    run(area, hud, end, hard) {
-      const NEED = hard ? 18 : 15; let got = 0, miss = 0, stopped = false, last = performance.now(), raf = 0, spawnT = 0.4, bx = 0.5;
-      area.innerHTML = '' + IMG('c-boss', 'position:absolute;left:50%;top:0;height:96px;transform:translateX(-50%)') + '<div id="say" class="lyric" style="position:absolute;left:0;right:0;top:16%;min-height:30px;font-size:20px"></div>' + IMG('s-basket', 'position:absolute;bottom:3%;width:96px;touch-action:none').replace('<img ', '<img id="basket" ') + '';
-      const basket = area.querySelector('#basket'), say = area.querySelector('#say'); const items = []; const MAXMISS = hard ? 5 : 6, waveT0 = 7;
-      let waveT = 1e9;   // 雜物雨已取消
-      const BAD = [['s-coffee', 1, '咖啡！', '咖啡灑到公文了！', 38]];   // 只留咖啡一種雜物
-      const GOOD = [['s-doc', 1, 1, 38, 1]];   // 只有公文
-      const pick = (list, extra) => { let tot = 0; for (const t of list) tot += t[1] + (extra && t[0] === 's-coffee' ? extra : 0); let r = Math.random() * tot; for (const t of list) { r -= t[1] + (extra && t[0] === 's-coffee' ? extra : 0); if (r <= 0) return t; } return list[0]; };
-      const spawn = (bad, xFixed) => {
-        const t = bad ? pick(BAD, hard ? 8 : 0) : pick(GOOD);
-        const w = t[bad ? 4 : 3], H0 = area.clientHeight;
-        const e = el('div', IMG(t[0], 'width:100%'), ''); e.style.cssText = `position:absolute;top:22%;width:${w}px;line-height:0`; const x = xFixed ?? rnd(0.08, 0.92); e.style.left = `calc(${x * 100}% - ${w / 2}px)`; area.appendChild(e);
-        items.push({ e, x, y: H0 * 0.22, bad, tp: t, val: bad ? 0 : t[2], v: ((hard ? 230 : 190) + got * 6) * (bad ? 1 : t[4]) });
-      };
-      const SAY = ['這份急件！', '馬上要簽！', '這份也要！', '還有一份！', '快接快接！', '老闆說幾句話就好…'];
-      const place = () => { basket.style.left = `calc(${bx * 100}% - 48px)`; }; place();
-      const move = (e) => { const r = area.getBoundingClientRect(); bx = Math.min(0.94, Math.max(0.06, (e.clientX - r.left) / r.width)); place(); };
-      area.addEventListener('pointermove', move); area.addEventListener('pointerdown', move);
-      const onKey = (e) => { if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); bx = Math.max(0.06, bx - 0.07); place(); } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); bx = Math.min(0.94, bx + 0.07); place(); } };
-      window.addEventListener('keydown', onKey);
-      const upd = () => { hud.innerHTML = `<span>接到 ${got}/${NEED}</span><span>失誤 ${miss}/${MAXMISS}</span>`; }; upd();
-      const stop = () => { stopped = true; cancelAnimationFrame(raf); area.removeEventListener('pointermove', move); area.removeEventListener('pointerdown', move); window.removeEventListener('keydown', onKey); };
-      const frame = (now) => {
-        if (stopped) return; const dt = Math.min(0.1, (now - last) / 1000); last = now; const H = area.clientHeight, W = area.clientWidth;
-        spawnT -= dt;
-        waveT -= dt;
-        if (waveT <= 0) {   // 雜物雨：同時掉下一排咖啡、茶、泡麵（要左右閃）
-          waveT = hard ? 7 : 9; const n = hard ? 5 : 4; for (let i = 0; i < n; i++) spawn(true, 0.1 + (0.8 * i) / (n - 1) + (Math.random() - 0.5) * 0.06);
-          say.textContent = '會議室的茶水間打翻了！'; floatText(area, area.clientWidth / 2, area.clientHeight * 0.3, '雜物雨！', '#ffb74d');
-        }
-        if (spawnT <= 0) {
-          spawnT = Math.max(0.34, (hard ? 0.7 : 0.82) - got * 0.02); const bad = Math.random() < (hard ? 0.34 : 0.28);
-          spawn(bad); say.textContent = SAY[Math.floor(Math.random() * SAY.length)];
-        }
-        for (let i = items.length - 1; i >= 0; i--) {
-          const it = items[i]; it.y += it.v * dt; it.e.style.top = it.y + 'px';
-          const by = H * 0.97 - 46;
-          if (it.y >= by - 24 && it.y <= by + 24 && Math.abs(it.x - bx) < (48 + 14) / W) {
-            items.splice(i, 1); it.e.remove();
-            if (it.bad) { miss++; SND().play('dead'); fxSplash(area, it.x * W, by); shake(area); floatText(area, it.x * W, by - 24, it.tp[2], '#ff8a80'); say.textContent = it.tp[3]; } else { got += it.val; SND().play('gem'); fxPaper(area, it.x * W, by); floatText(area, it.x * W, by - 24, '+' + it.val, it.val > 1 ? '#ffd54f' : '#fff'); }
-            upd();
-          } else if (it.y > H) { items.splice(i, 1); it.e.remove(); if (!it.bad) { miss++; SND().play('tap'); upd(); } }
-        }
-        if (miss >= MAXMISS) { stop(); return end(false, '公文漏太多、咖啡又接太多，老闆在冒煙…'); }
-        if (got >= NEED) { stop(); return end(true, `接了 ${got} 份公文，一份都沒皺！`); }
-        raf = requestAnimationFrame(frame);
-      };
-      raf = requestAnimationFrame(frame);
-      return stop;
-    } },
-  { title: '賽車去尾牙', sfx: 'race', bgm: 'play', bg: 'bg-road', ch: 'c-worker', rule: (hard) => `開公司的車衝去海豐餐廳！用鍵盤 ← → 換車道（手機點畫面左半邊／右半邊），閃開路障、油桶和前車。撞 5 次才會失敗，${hard ? 24 : 20} 秒內到達終點過關。`, goal: 20,
-    run(area, hud, end, hard) {
-      const DUR = hard ? 24 : 20; let lane = 1, dist = 0, hits = 0, inv = 0, stun = 0, stopped = false, last = performance.now(), raf = 0, spawnT = 0.6, roadY = 0;
-      area.style.background = '#2b2f36'; const eng = engineStart();
-      area.innerHTML = '<div id="road" style="position:absolute;inset:0;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.55) 0 28px,transparent 28px 64px) 33.3% 0/4px 100% no-repeat,repeating-linear-gradient(to bottom,rgba(255,255,255,.55) 0 28px,transparent 28px 64px) 66.6% 0/4px 100% no-repeat,url(art/ch/t-asphalt.webp?v=1) 0 0/128px"></div><div style="position:absolute;top:0;bottom:0;left:2%;width:3px;background:rgba(255,255,255,.55)"></div><div style="position:absolute;top:0;bottom:0;right:2%;width:3px;background:rgba(255,255,255,.55)"></div>' + IMG('s-car', 'position:absolute;bottom:6%;width:46px;transform:translateX(-50%)').replace('<img ', '<img id="car" ') + '<div id="fin" style="position:absolute;left:0;right:0;top:-80px;height:70px;background:repeating-conic-gradient(#fff 0 25%,#222 0 50%) 0 0/28px 28px;display:flex;align-items:center;justify-content:center;font-size:30px;color:#c62828;font-weight:700;text-shadow:0 0 6px #fff">海豐餐廳</div><div class="pop" id="pop" style="top:8%"></div>';
-      const road = area.querySelector('#road'), car = area.querySelector('#car'), fin = area.querySelector('#fin'), pop = area.querySelector('#pop'); const obs = [];
-      const laneX = (l) => (l * 2 + 1) / 6 * 100;   // 三條車道的中心（%）
-      const showCar = () => { car.style.left = laneX(lane) + '%'; }; showCar();
-      const go = (d) => { lane = Math.min(2, Math.max(0, lane + d)); showCar(); SND().play('tap'); fxStars(area, laneX(lane) / 100 * area.clientWidth, area.clientHeight * 0.9, '#ffd24a', 4); };
-      const tap = (e) => { const r = area.getBoundingClientRect(); go(e.clientX < r.left + r.width / 2 ? -1 : 1); };
-      area.addEventListener('pointerdown', tap);
-      const onKey = (e) => { if (e.repeat) return; if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); go(-1); } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); go(1); } };
-      window.addEventListener('keydown', onKey);
-      const row = el('div', '', ''); row.style.cssText = 'display:flex;justify-content:center;gap:14px;margin-top:4px';
-      const bL = el('button', '◀', ''), bR = el('button', '▶', ''); for (const b of [bL, bR]) { b.style.fontSize = '30px'; b.style.padding = '6px 34px'; }
-      bL.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); go(-1); }); bR.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); go(1); });
-      row.append(bL, bR); area.parentNode.appendChild(row);
-      const upd = () => { hud.innerHTML = `<span>工廠 ➜ 海豐餐廳 ${Math.floor(dist)}%</span><span>撞擊 ${hits}/5</span>`; }; upd();
-      const stop = () => { stopped = true; cancelAnimationFrame(raf); area.removeEventListener('pointerdown', tap); window.removeEventListener('keydown', onKey); row.remove(); area.style.background = ''; eng.stop(); };
-      const frame = (now) => {
-        if (stopped) return; const dt = Math.min(0.1, (now - last) / 1000); last = now; const H = area.clientHeight;
-        inv = Math.max(0, inv - dt); stun = Math.max(0, stun - dt);
-        const sp = stun > 0 ? 0.45 : 1; eng.set(sp); dist += (100 / DUR) * dt * sp; roadY += 360 * dt * sp; road.style.backgroundPositionY = roadY + 'px, ' + roadY + 'px, ' + roadY + 'px';
-        spawnT -= dt * sp;
-        if (spawnT <= 0 && dist < 92) {
-          spawnT = rnd(0.55, 0.95) * (hard ? 0.8 : 1); const n = Math.random() < (hard ? 0.35 : 0.18) ? 2 : 1; const lanes = [0, 1, 2].sort(() => Math.random() - 0.5).slice(0, n);
-          for (const l of lanes) { const ti = Math.floor(Math.random() * 3), nm = ['s-cone', 's-barrel', 's-truck'][ti], w = [40, 42, 48][ti]; const e = el('div', IMG(nm, 'width:100%'), ''); e.style.cssText = `position:absolute;left:${laneX(l)}%;top:-50px;width:${w}px;line-height:0;transform:translateX(-50%)`; area.appendChild(e); obs.push({ e, l, y: -50, v: ti === 2 ? 250 : 330 }); }
-        }
-        const carY = H * (1 - 0.06) - 44;
-        for (let i = obs.length - 1; i >= 0; i--) {
-          const o = obs[i]; o.y += o.v * dt * (0.9 + dist / 100 * 0.5) * sp; o.e.style.top = o.y + 'px';
-          if (inv <= 0 && o.l === lane && Math.abs(o.y - carY) < 36) { hits++; inv = 1.1; stun = 0.7; SND().play('dead'); fxSmoke(area, laneX(lane) / 100 * area.clientWidth, carY + 20); shake(area); pop.textContent = '撞到了！'; setTimeout(() => { pop.textContent = ''; }, 700); car.style.opacity = 0.5; setTimeout(() => { car.style.opacity = 1; }, 900); upd(); }
-          if (o.y > H + 40) { o.e.remove(); obs.splice(i, 1); }
-        }
-        fin.style.top = (dist >= 88 ? Math.min(H * 0.4, (dist - 88) / 12 * H * 0.9 - 80) : -80) + 'px';
-        upd();
-        if (hits >= 5) { stop(); return end(false, '車子撞壞了，趕不上尾牙…'); }
-        if (dist >= 100) { stop(); return end(true, '準時抵達海豐餐廳！'); }
-        raf = requestAnimationFrame(frame);
-      };
-      raf = requestAnimationFrame(frame);
-      return stop;
-    } },
+  { mini: MINI.toast },
+  { mini: MINI.doc },
+  { mini: MINI.race },
 ];
 
 // 每一關要過哪些挑戰：最後一關要連過兩項（特獎抽獎、逐桌敬酒）
@@ -543,32 +313,63 @@ export function runChallenge(li, done, hard = false) {
   const next = () => { if (k >= list.length) return done(); runOne(list[k++], next, hard, li); };
   next();
 }
+const music = (n) => { try { if (window.SND && window.SND.music) window.SND.music(n); } catch (e) {} };
+const tag = (li) => (li == null ? '挑戰' : `第 ${li + 1} 關挑戰`);
 
 export function runOne(i, done, hard = false, li = null) {
-  CTX = '';
-  const g = GAMES[i], o = overlay();
-  o.style.background = g.bg ? `linear-gradient(rgba(12,2,4,.4),rgba(12,2,4,.62)),url(${AP(g.bg)}) center/cover no-repeat` : '';
+  CTX = ''; const g = GAMES[i]; window.__mini = true;   // 主遊戲先停止更新與繪圖，不會跟小遊戲搶角色，也省效能
+  const fin = () => { window.__mini = false; done(); };
+  if (g.mini) runMini(g.mini, fin, hard, li); else runDom(g, fin, hard, li);
+}
+
+// ---------- 全螢幕版：說明卡 → 倒數 → 玩 → 成績卡（背景一直是活的場景）----------
+async function runMini(game, done, hard, li) {
+  const o = overlay(); o.style.background = '#1a0506'; o.innerHTML = '<div class="mload">準備中…</div>'; o.classList.add('on');
+  if (!HERO.isReady()) await HERO.init();
+  await preload(game.imgs); o.innerHTML = '';
+  const st = createStage(o, game, hard); window.__stage = st;   // __stage：測試用
+  const card = (cls, html) => { const d = el('div', html, 'mcard ' + cls); o.append(d); return d; };
+  const intro = () => {
+    const d = card('min', `<div class="ctag">${tag(li)}${hard ? '・困難' : ''}</div><h2>${game.title}</h2><ul>${game.rules(hard).map(([im, s]) => `<li><img src="art/mini/${im}.webp?v=1" draggable="false"><span>${s}</span></li>`).join('')}</ul><p class="ctl">🎮 ${game.ctrl()}</p>`);
+    const b = el('button', '開始！', 'big'); b.onclick = () => { S.go(); d.remove(); music(game.bgm || 'play'); st.start(); }; d.append(b);
+  };
+  st.onEnd((r) => {
+    music(null);
+    const d = card(r.ok ? 'mres' : 'mres lose', `<div class="ctag">${game.title}</div><h2>${r.ok ? '挑戰成功！' : '差一點點！'}</h2>${r.ok ? `<div class="stars">${[1, 2, 3].map((n) => `<i class="${n <= r.stars ? 'on' : ''}" style="animation-delay:${n * 0.22}s">★</i>`).join('')}</div>` : ''}<p>${r.msg || ''}</p><div class="mst">${r.stats.map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>`);
+    if (r.ok) for (let n = 1; n <= r.stars; n++) setTimeout(() => S.combo(n * 4), n * 220 + 120);
+    const row = el('div', '', 'mrow'), btn = (s, cls, f) => { const b = el('button', s, cls); b.onclick = () => { if (b.dataset.off) return; b.dataset.off = 1; f(); }; row.append(b); };
+    if (r.ok) { if (r.stars < 3) btn('再挑戰三顆星', 'sub', () => { d.remove(); music(game.bgm); st.start(); }); btn('繼續', '', () => { S.combo(5); st.destroy(); o.classList.remove('on'); o.innerHTML = ''; done(); }); }
+    else btn('再挑戰一次', '', () => { S.go(); d.remove(); music(game.bgm); st.start(); });
+    d.append(row);
+  });
+  intro();
+}
+
+// ---------- 備用挑戰（賓果、唱廠歌、老闆說話）----------
+function runDom(g, done, hard, li) {
+  const o = overlay();
+  o.style.background = g.bg ? `linear-gradient(rgba(12,2,4,.12),rgba(12,2,4,.42)),url(${AP(g.bg)}) center/cover no-repeat` : '';
   const chImg = (cls = '') => { if (!g.ch) return document.createTextNode(''); const im = document.createElement('img'); im.src = AP(g.ch); im.className = 'chimg ' + cls; return im; };
   const intro = () => {
     o.innerHTML = ''; o.classList.add('on');
-    const box = el('div', '', 'cb');
-    box.append(chImg(), el('div', li == null ? '挑戰' : `第 ${li + 1} 關挑戰`, "ctag"), el('h2', g.title), el('p', typeof g.rule === 'function' ? g.rule(hard) : g.rule));
-    const go = el('button', '開始！', 'big'); go.onclick = () => { SND().play('tap'); play(); };
+    const box = el('div', '', 'mcard');
+    box.append(chImg(), el('div', tag(li), 'ctag'), el('h2', g.title), el('p', typeof g.rule === 'function' ? g.rule(hard) : g.rule));
+    const go = el('button', '開始！', 'big'); go.onclick = () => { S.go(); play(); };
     box.append(go); o.append(box);
   };
   const play = () => {
-    CTX = g.sfx || ''; try { if (window.SND && window.SND.music) window.SND.music(g.bgm || null); } catch (e) {}
+    CTX = g.sfx || ''; music(g.bgm || null);
     o.innerHTML = '';
     const box = el('div', '', 'cb'), hud = el('div', '', 'hud'), area = el('div', '', 'area');
     box.append(el('h2', g.title), hud, area); o.append(box);
     g.run(area, hud, (ok, msg) => {
       setTimeout(() => {
         o.innerHTML = '';
-        const b = el('div', '', 'cb');
-        b.append(chImg(ok ? 'win' : 'lose'), el('h2', ok ? '挑戰成功！' : '挑戰失敗'), el('p', msg || ''));
+        const b = el('div', '', 'mcard mres' + (ok ? '' : ' lose'));
+        b.append(chImg(ok ? 'win' : 'lose'), el('h2', ok ? '挑戰成功！' : '差一點點！'), el('p', msg || ''));
         const btn = el('button', ok ? '繼續' : '再挑戰一次', 'big');
-        btn.onclick = () => { SND().play('tap'); if (ok) { o.classList.remove('on'); o.innerHTML = ''; done(); } else intro(); };
-        CTX = 'result'; try { if (window.SND && window.SND.music) window.SND.music(null); } catch (e) {}
+        btn.onclick = () => { if (ok) { o.classList.remove('on'); o.innerHTML = ''; done(); } else intro(); };
+        CTX = 'result'; music(null);
         b.append(btn); o.append(b); SND().play(ok ? 'clear' : 'dead'); if (ok) confetti(o); else shake(b);
       }, 500);
     }, hard);

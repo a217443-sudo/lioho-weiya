@@ -131,8 +131,8 @@
     const p = S.p, v = S.view, c = S.cam;
     if (S.flat) {
       let fx = p.x, fy = p.y - 20 + (S.camDy || 0);
-      fx = v.w >= S.Wt ? S.Wt / 2 : Math.max(v.w / 2, Math.min(S.Wt - v.w / 2, fx));
-      fy = v.h >= S.Ht ? S.Ht / 2 : Math.max(v.h / 2, Math.min(S.Ht - v.h / 2, fy));
+      fx = v.w >= S.Wt ? S.Wt / 2 : Math.max(v.w / 2 - 40, Math.min(S.Wt + 40 - v.w / 2, fx));
+      fy = v.h >= S.Ht ? S.Ht / 2 : Math.max(v.h / 2 - 270, Math.min(S.Ht + 40 - v.h / 2, fy));
       c.x += (fx - c.x) * k; c.y += (fy - c.y) * k; return;
     }
     let tx = p.x, ty = p.y - 60 + (S.camDy || 0);   // camDy：劇情時鏡頭往下移，人物在畫面上半、對話框不擋人
@@ -259,6 +259,8 @@
     if (p.inv > 0) return;   // 被打到後短暫無敵：被圍住也是一下一下扣，不會瞬間死
     p.inv = 0.36;
     if (p.shield > 0) { p.shield--; p.shieldT = 0; S.ev.push({ k: 'block', x: p.x, y: pc(S) }); return; }
+    const jb = S.job && S.job.id ? D.JOBS[S.job.id].lv[S.job.tier] : null;
+    if (jb && jb.guard) dmg = Math.max(1, Math.round(dmg * (1 - jb.guard)));   // 機台：安全護具（近戰要貼著打，比較耐打）
     p.hp -= dmg; p.hurtT = 0.25;
     S.ev.push({ k: 'hurt', x: p.x, y: pc(S), n: dmg });
     if (p.hp <= 0) { p.hp = 0; S.state = 'dead'; S.ev.push({ k: 'dead' }); }
@@ -351,6 +353,10 @@
   }
 
   // 第 1 關 Boss：失控機械手臂王。每隔幾秒舉起手臂預告（紅圈），重拳砸地震波傷到圈內的人；血量剩一半時叫一群毛邊怪
+  // 砸地判定：平面地圖的紅圈畫成壓扁的橢圓（高＝寬的 0.75），判定要跟畫的一樣，站在圈外就不會被打到
+  const SLAM_FLAT = 0.75;
+  const inSlam = (S, x, y, r) => (S.flat ? Math.hypot(S.p.x - x, (S.p.y - y) / SLAM_FLAT) < r : Math.abs(S.p.x - x) < r);
+  const ARM_SLAM = { r: 235, warn: 1.25 };   // 第 1 關重拳：半徑要小於手機半個畫面的寬＋一點，預告時間夠新手反應
   function stepArmBoss(S, m, dt) {
     const a = m.ai || (m.ai = { t: 2.2, ph: 'idle', hold: false, sum: false, sum2: false, cnt: 0 }), p = S.p;
     a.t -= dt; a.hit = Math.max(0, (a.hit || 0) - dt);
@@ -360,13 +366,13 @@
         a.ph = 'swwind'; a.t = 0.85; a.hold = true; a.ang0 = Math.atan2(p.y - m.y, p.x - m.x);
         S.fx.push({ k: 'sweepWarn', x: m.x, y: m.y, a0: a.ang0, t: 0, dur: 0.85 }); S.ev.push({ k: 'armWind' });
       } else {
-        a.ph = 'wind'; a.t = 0.95; a.hold = true;
-        S.fx.push({ k: 'slamWarn', x: m.x, y: m.y + m.r * 0.7, r: 340, t: 0, dur: 0.95 }); S.ev.push({ k: 'armWind' });
+        a.ph = 'wind'; a.t = ARM_SLAM.warn; a.hold = true;
+        S.fx.push({ k: 'slamWarn', x: m.x, y: m.y + m.r * 0.7, r: ARM_SLAM.r, t: 0, dur: ARM_SLAM.warn }); S.ev.push({ k: 'armWind' });
       }
     } else if (a.ph === 'wind' && a.t <= 0) {
       a.ph = 'idle'; a.t = (S.hard ? 2.6 : 3.3) * rk; a.hold = false; a.hit = 0.35; a.cnt++;
-      S.fx.push({ k: 'boom', x: m.x, y: m.y + m.r * 0.7, r: 340, t: 0, dur: 0.5 }); S.ev.push({ k: 'boom' });
-      if (p.lad == null && pFloor(S) === m.f && (S.flat ? Math.hypot(p.x - m.x, p.y - m.y) < 340 : Math.abs(p.x - m.x) < 340)) hurtPlayer(S, S.hard ? 44 : 34, m);
+      S.fx.push({ k: 'boom', x: m.x, y: m.y + m.r * 0.7, r: ARM_SLAM.r, t: 0, dur: 0.5 }); S.ev.push({ k: 'boom' });
+      if (p.lad == null && pFloor(S) === m.f && inSlam(S, m.x, m.y + m.r * 0.7, ARM_SLAM.r)) hurtPlayer(S, S.hard ? 44 : 34, m);
     } else if (a.ph === 'swwind' && a.t <= 0) {   // 丟螺絲：朝預告線的方向扇形射出 3 顆，碰到一顆扣 18（困難 22），可以閃開
       a.ph = 'idle'; a.t = (S.hard ? 2.2 : 2.8) * rk; a.hold = false; a.hit = 0.3; a.cnt++;
       const n = a.rage ? 5 : 3;
@@ -403,7 +409,7 @@
       } else if (a.ph === 'wind' && a.t <= 0) {
         a.ph = 'idle'; a.t = (S.hard ? 3.2 : 4.2) * rageK; a.hold = false; a.hit = 0.35;
         S.fx.push({ k: 'boom', x: a.cx, y: a.cy, r: 240, t: 0, dur: 0.5 }); S.ev.push({ k: 'boom' });
-        if (p.lad == null && pFloor(S) === m.f && (S.flat ? Math.hypot(p.x - a.cx, p.y - a.cy) < 240 : Math.abs(p.x - a.cx) < 240)) hurtPlayer(S, S.hard ? 46 : 34, m);
+        if (p.lad == null && pFloor(S) === m.f && inSlam(S, a.cx, a.cy, 240)) hurtPlayer(S, S.hard ? 46 : 34, m);
       }
       // 吐泡泡：一次 3 顆朝你飛，打到會黏住你、跑變慢
       a.bub = (a.bub ?? 3) - dt;
@@ -994,7 +1000,8 @@
       // 魔王：頂樓（南瓜大王）或守在撤離點（床單鬼王），打倒才能撤離
       const d = D.MONS[B.k];
       let f, x, y;
-      if (S.flat) { f = 0; const q = flatFree(S, S.p.x + (S.p.x < S.Wt / 2 ? 330 : -330), S.p.y, d.r * 0.7); x = q.x; y = q.y; }
+      // 手機直式畫面窄：Boss 從主角上方出場，講話時才看得到
+      if (S.flat) { f = 0; const side = S.p.x < S.Wt / 2 ? 1 : -1, tall = S.view.w < 700, up = S.p.y > 420 ? -1 : 1; const q = tall ? flatFree(S, S.p.x + side * 70, S.p.y + up * 300, d.r * 0.7) : flatFree(S, S.p.x + side * 330, S.p.y, d.r * 0.7); x = q.x; y = q.y; }
       else if (B.at === 'chase') { f = pFloor(S); x = S.p.x < S.Wt / 2 ? Math.min(S.Wt - 120, S.p.x + 330) : Math.max(120, S.p.x - 330); y = floorY(f) - d.r; }   // 拿齊寶物後，Boss 出現在主角所在的這層樓（面對面對話），之後一路追著主角，直到被打倒
       else if (B.at === 'exit') { f = S.exit.f; x = S.exit.x; y = floorY(f) - 170; }
       else { f = S.F - 1; x = S.p.f === f ? (S.p.x < S.Wt / 2 ? S.Wt - 120 : 120) : S.Wt / 2; y = floorY(f) - d.r; }
